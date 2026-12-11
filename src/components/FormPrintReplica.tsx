@@ -78,13 +78,13 @@ const ReplicaDocumentBody: React.FC<ReplicaDocumentBodyProps> = ({
         colorScheme: 'light',
         backgroundColor: '#ffffff',
         color: '#29150b',
-        width: isFixedA4 ? '820px' : undefined,
-        minHeight: isFixedA4 ? '1158px' : undefined,
+        width: isFixedA4 ? '860px' : undefined,
+        minHeight: isFixedA4 ? '1216px' : undefined,
         boxSizing: 'border-box',
       }}
       className={`bg-white ${
-        isFixedA4 ? 'p-4' : 'max-w-[820px] mx-auto p-3 sm:p-5'
-      } border-2 border-[#7c2d12] shadow-sm text-[#29150b] text-sm font-['Noto_Sans_Devanagari','Mukta',sans-serif] leading-snug space-y-2.5 flex flex-col justify-between`}
+        isFixedA4 ? 'p-4' : 'max-w-[860px] mx-auto p-3 sm:p-5'
+      } border-2 border-[#7c2d12] shadow-sm text-[#29150b] text-sm font-['Noto_Sans_Devanagari','Mukta',sans-serif] leading-snug space-y-2 flex flex-col justify-between`}
     >
       <div className="space-y-2.5">
         {/* Compact Header Ribbon */}
@@ -451,16 +451,31 @@ const ReplicaDocumentBody: React.FC<ReplicaDocumentBodyProps> = ({
 
         {/* 13. आदर्श आचारसंहिता व हमीपत्र (प्रश्न १-४ नंतर) */}
         <div className="border border-[#7c2d12] bg-[#fffaf4]">
-          <div className="bg-[#fff3e4] px-3 py-1.5 font-bold text-[#5c1d05] border-b border-[#7c2d12]/60 text-sm">
-            13. आदर्श आचारसंहिता व हमीपत्र
+          <div className="bg-[#fff3e4] px-3 py-1.5 font-bold text-[#5c1d05] border-b border-[#7c2d12]/60 text-sm flex flex-wrap items-center justify-between gap-2">
+            <span>13. आदर्श आचारसंहिता व हमीपत्र</span>
+            <strong className="text-[#9a3412] text-xs sm:text-sm">[✓] हमीपत्र व प्रतिज्ञापत्र मान्य आहे.</strong>
           </div>
-          <div className="px-3 py-2 text-xs sm:text-sm leading-relaxed space-y-1 text-[#29150b]">
+          <div className="px-3 py-2 text-xs leading-snug space-y-1 text-[#29150b]">
+            <p className="font-bold text-[#5c1d05]">
+              या प्रतिज्ञापत्राद्वारे सत्य व गांभीर्यपूर्वक प्रतिज्ञा करतो/करते की:
+            </p>
             <p>
-              १. मराठा सेवा संघाच्या आदर्श आचारसंहितेचे पालन करणे मजवर बंधनकारक राहील. २. पदाचा कालावधी ३ वर्षांचा राहील. ३. आचारसंहिता भंग झाल्यास पदमुक्त करण्याचे अधिकार वरिष्ठ कार्यकारिणी व केंद्रीय कार्यालयाला असतील.
+              <strong>१. विचारधारेवर पूर्ण निष्ठा:</strong> माझा मराठा सेवा संघाच्या मूलभूत विचारधारेवर, संविधानावर आणि ध्येयधोरणांवर पूर्ण विश्वास आणि अढळ निष्ठा आहे. राष्ट्रमाता जिजाऊ, छत्रपती शिवाजी महाराज, छत्रपती संभाजी महाराज, महात्मा जोतीराव फुले, राजर्षी छत्रपती शाहू महाराज, डॉ. बाबासाहेब आंबेडकर आणि इतर सर्व बहुजन महापुरुषांच्या पुरोगामी व विज्ञाननिष्ठ विचारांचा वारसा पुढे नेण्यासाठी मी कटिबद्ध राहीन.
+            </p>
+            <p>
+              <strong>२. आदर्श आचारसंहितेचे पालन:</strong> संघटनेने ठरवून दिलेल्या मराठा सेवा संघाच्या आदर्श आचारसंहितेचे पालन करणे माझ्यावर पूर्णपणे बंधनकारक राहील. संघटनेची प्रतिमा मलिन होईल असे कोणतेही वर्तन माझ्याकडून घडणार नाही.
+            </p>
+            <p>
+              <strong>३. पदाचा कालावधी:</strong> राज्य किंवा संबंधित कार्यकारिणीतील माझ्या पदाचा कालावधी ३ वर्षांचा राहील, ही अट मला पूर्णपणे मान्य आहे.
+            </p>
+            <p>
+              <strong>४. शिस्तभंगाची कारवाई व पदमुक्तीचे अधिकार:</strong> आदर्श आचारसंहितेचे अथवा संघटनेच्या नियमांचे पालन न केल्यास, मला पदावरून पदमुक्त करण्याचे सर्व अधिकार वरिष्ठ कार्यकारिणीला व केंद्रीय कार्यालयाला असतील, यास माझी पूर्ण संमती असून त्यावर माझा कोणताही आक्षेप राहणार नाही.
+            </p>
+            <p>
+              <strong>५. निःस्वार्थ संघटन कार्य:</strong> कोणत्याही वैयक्तिक स्वार्थाशिवाय, समाजप्रबोधन आणि संघटना बळकटीकरणासाठी मी प्रामाणिकपणे कार्य करेन.
             </p>
             <p className="font-bold text-[#5c1d05]">
-              ४. मराठा सेवा संघाच्या विचारधारेवर पूर्णपणे निष्ठा असल्याबद्दलचे प्रतिज्ञापत्र.{' '}
-              <strong className="text-[#9a3412] ml-1">[✓] हमीपत्र व प्रतिज्ञापत्र मान्य आहे.</strong>
+              वरील सर्व अटी, नियम व मजकूर मला पूर्णपणे मान्य असून, मी स्वखुशीने व कोणत्याही दबावाशिवाय हे प्रतिज्ञापत्र लिहून देत आहे.
             </p>
           </div>
         </div>
@@ -609,12 +624,12 @@ export const FormPrintReplica: React.FC<FormPrintReplicaProps> = ({ application,
           <ReplicaDocumentBody application={application} id="printable-replica-document" />
         </div>
 
-        {/* Dedicated Off-Screen Fixed 820px Width Desktop-A4 Clone for PDF Export */}
+        {/* Dedicated Off-Screen Fixed 860px Width Desktop-A4 Clone for PDF Export */}
         <div
           aria-hidden="true"
           className="no-print fixed -left-[99999px] top-0 pointer-events-none select-none bg-white"
         >
-          <div ref={a4ExportRef} style={{ width: '820px', minHeight: '1158px', backgroundColor: '#ffffff' }}>
+          <div ref={a4ExportRef} style={{ width: '860px', minHeight: '1216px', backgroundColor: '#ffffff' }}>
             <ReplicaDocumentBody application={application} isFixedA4 />
           </div>
         </div>
