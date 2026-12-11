@@ -148,6 +148,22 @@
           "type": "string",
           "maxLength": 260000
         },
+        "previousPosts": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "currentWorkInitiatives": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "futureActionPlan": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "fundraisingPlan": {
+          "type": "string",
+          "maxLength": 2000
+        },
         "agreedToTerms": {
           "type": "boolean"
         },

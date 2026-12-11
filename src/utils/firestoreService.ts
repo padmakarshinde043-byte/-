@@ -141,6 +141,10 @@ export async function submitApplicationToFirestore(
     familyMembers: sanitizedMembers,
     photoUrl: trimToMax(formData.photoUrl, 250000),
     signatureUrl: trimToMax(formData.signatureUrl, 250000),
+    previousPosts: trimToMax(formData.previousPosts, 2000),
+    currentWorkInitiatives: trimToMax(formData.currentWorkInitiatives, 2000),
+    futureActionPlan: trimToMax(formData.futureActionPlan, 2000),
+    fundraisingPlan: trimToMax(formData.fundraisingPlan, 2000),
     agreedToTerms: true,
     submissionDate:
       trimToMax(formData.submissionDate, 30) ||

@@ -67,6 +67,7 @@ service cloud.firestore {
           'isPoliticalActive', 'politicalParty', 'politicalDesignation',
           'monthlyContribution', 'paymentFrequency',
           'familyMembers', 'photoUrl', 'signatureUrl',
+          'previousPosts', 'currentWorkInitiatives', 'futureActionPlan', 'fundraisingPlan',
           'agreedToTerms', 'submissionDate', 'submissionPlace', 'createdAt'
         ]) &&
         data.id is string && data.id == applicationId &&
@@ -106,6 +107,10 @@ service cloud.firestore {
         isValidFamilyMembers(data.familyMembers) &&
         isOptionalString(data, 'photoUrl', 260000) &&
         isOptionalString(data, 'signatureUrl', 260000) &&
+        isOptionalString(data, 'previousPosts', 2000) &&
+        isOptionalString(data, 'currentWorkInitiatives', 2000) &&
+        isOptionalString(data, 'futureActionPlan', 2000) &&
+        isOptionalString(data, 'fundraisingPlan', 2000) &&
         data.agreedToTerms is bool && data.agreedToTerms == true &&
         data.submissionDate is string && data.submissionDate.size() >= 4 && data.submissionDate.size() <= 30 &&
         isOptionalString(data, 'submissionPlace', 120) &&

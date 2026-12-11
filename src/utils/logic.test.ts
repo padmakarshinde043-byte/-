@@ -101,6 +101,10 @@ test('generateCsvContent prefixes UTF-8 BOM and outputs rows', () => {
       submissionDate: '16/11/2026',
       submissionPlace: 'पुणे',
       status: 'मंजूर',
+      previousPosts: 'जिल्हा सचिव',
+      currentWorkInitiatives: 'सदस्यता मोहीम व विचारप्रसार उपक्रम',
+      futureActionPlan: '६ महिन्यांत सर्व तालुका कार्यकारिणी पूर्ण करणे',
+      fundraisingPlan: 'वार्षिक आजीवन सभासद निधी मोहीम',
     },
   ];
 
@@ -109,6 +113,9 @@ test('generateCsvContent prefixes UTF-8 BOM and outputs rows', () => {
   assert.ok(csv.includes('सुहास देशमुख'));
   assert.ok(csv.includes('राज्य कार्यकारिणी'));
   assert.ok(csv.includes('अध्यक्ष'));
+  assert.ok(csv.includes('यापूर्वी भूषवलेली पदे'));
+  assert.ok(csv.includes('जिल्हा सचिव'));
+  assert.ok(csv.includes('वार्षिक आजीवन सभासद निधी मोहीम'));
   assert.ok(!csv.split('\r\n')[0].includes('स्थिती'));
 });
 

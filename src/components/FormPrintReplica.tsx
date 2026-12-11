@@ -31,20 +31,45 @@ const ReplicaDocumentBody: React.FC<ReplicaDocumentBodyProps> = ({
     : 'print-a4-grid-2 grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#7c2d12]/50';
 
   const labelColClass = isFixedA4
-    ? 'w-40 flex-shrink-0 bg-[#fff3e4] px-3.5 py-2.5 font-bold text-[#5c1d05] border-r border-[#7c2d12]/60 flex items-center text-sm sm:text-base'
-    : 'w-36 sm:w-40 flex-shrink-0 bg-[#fff3e4] px-3 py-2 font-bold text-[#5c1d05] border-r border-[#7c2d12]/60 flex items-center text-sm sm:text-base';
+    ? 'w-40 flex-shrink-0 bg-[#fff3e4] px-3 py-2 font-bold text-[#5c1d05] border-r border-[#7c2d12]/60 flex items-center text-sm'
+    : 'w-36 sm:w-40 flex-shrink-0 bg-[#fff3e4] px-3 py-2 font-bold text-[#5c1d05] border-r border-[#7c2d12]/60 flex items-center text-sm';
 
   const halfLabelClass = isFixedA4
-    ? 'w-40 flex-shrink-0 bg-[#fff3e4] px-3.5 py-2.5 font-bold text-[#5c1d05] border-r border-[#7c2d12]/60 flex items-center text-sm sm:text-base'
-    : 'w-36 sm:w-40 flex-shrink-0 bg-[#fff3e4] px-3 py-2 font-bold text-[#5c1d05] border-r border-[#7c2d12]/60 flex items-center text-sm sm:text-base';
+    ? 'w-40 flex-shrink-0 bg-[#fff3e4] px-3 py-2 font-bold text-[#5c1d05] border-r border-[#7c2d12]/60 flex items-center text-sm'
+    : 'w-36 sm:w-40 flex-shrink-0 bg-[#fff3e4] px-3 py-2 font-bold text-[#5c1d05] border-r border-[#7c2d12]/60 flex items-center text-sm';
 
   const addressGridClass = isFixedA4
-    ? 'grid grid-cols-3 gap-x-3 gap-y-2 text-sm sm:text-base'
-    : 'print-a4-grid-3 grid grid-cols-1 sm:grid-cols-3 gap-x-3 gap-y-1.5 text-sm sm:text-base';
+    ? 'grid grid-cols-3 gap-x-3 gap-y-1.5 text-sm'
+    : 'print-a4-grid-3 grid grid-cols-1 sm:grid-cols-3 gap-x-3 gap-y-1.5 text-sm';
 
   const photoSignRowClass = isFixedA4
-    ? 'mt-4 pt-3.5 border-t border-[#7c2d12] flex flex-row items-end justify-between gap-4'
-    : 'print-a4-row-between mt-3 pt-2.5 border-t border-[#7c2d12] flex flex-col sm:flex-row sm:items-end justify-between gap-3';
+    ? 'mt-3 pt-2.5 border-t-2 border-[#7c2d12] flex flex-row items-end justify-between gap-4'
+    : 'print-a4-row-between mt-3 pt-2.5 border-t-2 border-[#7c2d12] flex flex-col sm:flex-row sm:items-end justify-between gap-3';
+
+  const organizationalQuestions = [
+    {
+      question: '१. मराठा सेवा संघात यापूर्वी भूषवलेली पदे',
+      answer: application.previousPosts,
+      minHeightClass: 'min-h-[30px]',
+    },
+    {
+      question:
+        '२. सध्याच्या पदावर काम करताना संघटना बांधणी, संघटना विस्तार आणि मराठा सेवा संघाचे परिवर्तनवादी विचार रूजविण्यासाठी केलेले प्रयत्न आणि राबविलेले उपक्रम. (जयंती, पुण्यतिथी, गुणवंतांचे सत्कार इत्यादी नेहमीचे कार्यक्रम वगळता)',
+      answer: application.currentWorkInitiatives,
+      minHeightClass: 'min-h-[38px]',
+    },
+    {
+      question:
+        '३. नवीन पद स्वीकारल्यानंतर संघटना बांधणी, संघटना विस्तार आणि मराठा सेवा संघाचे परिवर्तनवादी विचार रूजविण्यासाठी करणार असलेल्या प्रयत्न आणि राबविणार असलेले उपक्रम याबाबतचा कालबद्ध कृती आराखडा.',
+      answer: application.futureActionPlan,
+      minHeightClass: 'min-h-[38px]',
+    },
+    {
+      question: '४. संघटनेच्या कामासाठी निधी उभारण्याचा कृती कार्यक्रम.',
+      answer: application.fundraisingPlan,
+      minHeightClass: 'min-h-[30px]',
+    },
+  ];
 
   return (
     <div
@@ -53,369 +78,398 @@ const ReplicaDocumentBody: React.FC<ReplicaDocumentBodyProps> = ({
         colorScheme: 'light',
         backgroundColor: '#ffffff',
         color: '#29150b',
-        width: isFixedA4 ? '720px' : undefined,
-        minHeight: isFixedA4 ? '1180px' : undefined,
+        width: isFixedA4 ? '820px' : undefined,
+        minHeight: isFixedA4 ? '1158px' : undefined,
         boxSizing: 'border-box',
       }}
       className={`bg-white ${
-        isFixedA4 ? 'p-5 sm:p-6' : 'max-w-[720px] mx-auto p-3 sm:p-5'
-      } border-2 border-[#7c2d12] shadow-sm text-[#29150b] text-sm sm:text-base font-['Noto_Sans_Devanagari','Mukta',sans-serif] leading-relaxed space-y-3.5`}
+        isFixedA4 ? 'p-4' : 'max-w-[820px] mx-auto p-3 sm:p-5'
+      } border-2 border-[#7c2d12] shadow-sm text-[#29150b] text-sm font-['Noto_Sans_Devanagari','Mukta',sans-serif] leading-snug space-y-2.5 flex flex-col justify-between`}
     >
-      {/* Compact Header Ribbon */}
-      <div className="bhagwa-texture-deep text-white px-4 py-2.5 rounded-xs flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm sm:text-base font-bold mb-3.5">
-        <span className="whitespace-nowrap">जय जिजाऊ !</span>
-        <span className="text-center">
-          नोंदणी क्रमांक:{' '}
-          <strong className="font-mono text-base sm:text-lg whitespace-nowrap">
-            {application.id || 'MSS-2026'}
-          </strong>
-        </span>
-        <span className="whitespace-nowrap">जय शिवराय !!</span>
-      </div>
-
-      {/* Portraits + Central Emblem + Title */}
-      <div className="border-b-2 border-[#7c2d12] pb-4 mb-4 flex items-center justify-between gap-3.5">
-        {/* Jijau Portrait */}
-        <div className="w-20 h-24 sm:w-24 sm:h-28 border border-[#df9c5c] p-0.5 bg-[#fff5e8] rounded-xs flex-shrink-0 shadow-xs">
-          <img
-            src={OFFICIAL_NOTICE.jijauPortraitPath}
-            alt="राजमाता जिजाऊ"
-            className="w-full h-full object-cover object-top"
-          />
+      <div className="space-y-2.5">
+        {/* Compact Header Ribbon */}
+        <div className="bhagwa-texture-deep text-white px-4 py-2 rounded-xs flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm sm:text-base font-bold">
+          <span className="whitespace-nowrap">जय जिजाऊ !</span>
+          <span className="text-center">
+            नोंदणी क्रमांक:{' '}
+            <strong className="font-mono text-base sm:text-lg whitespace-nowrap">
+              {application.id || 'MSS-2026'}
+            </strong>
+          </span>
+          <span className="whitespace-nowrap">जय शिवराय !!</span>
         </div>
 
-        <div className="text-center flex-1 min-w-0 leading-tight">
-          {/* MSS Logo */}
-          <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-2 flex items-center justify-center rounded-full overflow-hidden bg-white border-2 border-[#df9c5c] shadow-xs">
+        {/* Portraits + Central Emblem + Title */}
+        <div className="border-b-2 border-[#7c2d12] pb-2.5 flex items-center justify-between gap-3">
+          {/* Jijau Portrait */}
+          <div className="w-20 h-24 sm:w-22 sm:h-26 border border-[#df9c5c] p-0.5 bg-[#fff5e8] rounded-xs flex-shrink-0 shadow-xs">
             <img
-              src={OFFICIAL_NOTICE.mssLogoPath}
-              alt="मराठा सेवा संघ लोगो"
-              className="w-full h-full object-contain rounded-full"
+              src={OFFICIAL_NOTICE.jijauPortraitPath}
+              alt="राजमाता जिजाऊ"
+              className="w-full h-full object-cover object-top"
             />
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#7c2d12] font-noto tracking-wide leading-tight">
-            मराठा सेवा संघ
-          </h2>
-          <div className="mt-2 bhagwa-texture-medium text-[#431407] border border-[#df9c5c] font-bold text-sm sm:text-base py-1.5 px-5 rounded inline-block max-w-full">
-            {bodyTitle}
+
+          <div className="text-center flex-1 min-w-0 leading-tight">
+            {/* MSS Logo */}
+            <div className="w-16 h-16 sm:w-18 sm:h-18 mx-auto mb-1.5 flex items-center justify-center rounded-full overflow-hidden bg-white border-2 border-[#df9c5c] shadow-xs">
+              <img
+                src={OFFICIAL_NOTICE.mssLogoPath}
+                alt="मराठा सेवा संघ लोगो"
+                className="w-full h-full object-contain rounded-full"
+              />
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#7c2d12] font-noto tracking-wide leading-tight">
+              मराठा सेवा संघ
+            </h2>
+            <div className="mt-1.5 bhagwa-texture-medium text-[#431407] border border-[#df9c5c] font-bold text-sm sm:text-base py-1 px-4 rounded inline-block max-w-full">
+              {bodyTitle}
+            </div>
+            <p className="text-xs sm:text-sm text-[#7c2d12] mt-1 font-semibold">
+              संदर्भ पत्र: {OFFICIAL_NOTICE.letterNo} | दिनांक: {OFFICIAL_NOTICE.letterDate}
+            </p>
           </div>
-          <p className="text-sm text-[#7c2d12] mt-1.5 font-semibold">
-            संदर्भ पत्र: {OFFICIAL_NOTICE.letterNo} | दिनांक: {OFFICIAL_NOTICE.letterDate}
-          </p>
+
+          {/* Shivaji Maharaj Portrait */}
+          <div className="w-20 h-24 sm:w-22 sm:h-26 border border-[#df9c5c] p-0.5 bg-[#fff5e8] rounded-xs flex-shrink-0 shadow-xs">
+            <img
+              src={OFFICIAL_NOTICE.shivajiPortraitPath}
+              alt="छत्रपती शिवाजी महाराज"
+              className="w-full h-full object-cover object-top"
+            />
+          </div>
         </div>
 
-        {/* Shivaji Maharaj Portrait */}
-        <div className="w-20 h-24 sm:w-24 sm:h-28 border border-[#df9c5c] p-0.5 bg-[#fff5e8] rounded-xs flex-shrink-0 shadow-xs">
-          <img
-            src={OFFICIAL_NOTICE.shivajiPortraitPath}
-            alt="छत्रपती शिवाजी महाराज"
-            className="w-full h-full object-cover object-top"
-          />
-        </div>
-      </div>
-
-      {/* Official Details Table */}
-      <div className="border border-[#7c2d12] divide-y divide-[#9a3412]/50 text-sm sm:text-base mb-4">
-        {/* Row 1: कार्यकारिणी व इच्छुक पद */}
-        <div className="flex bg-[#fff8ef]">
-          <div className={`${labelColClass} bhagwa-texture-medium text-[#431407]`}>
-            कार्यकारिणी व पद
-          </div>
-          <div className="flex-1 min-w-0 px-3.5 py-3 flex flex-wrap gap-x-4 gap-y-1.5 items-center font-medium">
-            <span>
-              स्तर: <strong>{application.targetLevel}</strong>
-            </span>
-            {application.targetLevel === 'विभागीय कार्यकारिणी' && application.division && (
+        {/* Official Details Table */}
+        <div className="border border-[#7c2d12] divide-y divide-[#9a3412]/50 text-sm">
+          {/* Row 1: कार्यकारिणी व इच्छुक पद */}
+          <div className="flex bg-[#fff8ef]">
+            <div className={`${labelColClass} bhagwa-texture-medium text-[#431407]`}>
+              कार्यकारिणी व पद
+            </div>
+            <div className="flex-1 min-w-0 px-3 py-2 flex flex-wrap gap-x-4 gap-y-1 items-center font-medium">
               <span>
-                विभाग: <strong>{application.division}</strong>
+                स्तर: <strong>{application.targetLevel}</strong>
               </span>
-            )}
-            {application.targetDistrict && application.targetLevel === 'जिल्हा कार्यकारिणी' && (
-              <span>
-                जिल्हा: <strong>{application.targetDistrict}</strong>
-              </span>
-            )}
-            {application.targetWing && application.targetLevel === 'इतर कक्ष कार्यकारिणी' && (
-              <span>
-                कक्ष: <strong>{application.targetWing}</strong>
-              </span>
-            )}
-            <span>
-              08. इच्छुक पद:{' '}
-              <strong className="text-[#9a3412] underline">{application.targetPost}</strong>
-            </span>
-          </div>
-        </div>
-
-        {/* Row 2: 01. संपूर्ण नाव */}
-        <div className="flex">
-          <div className={labelColClass}>01. संपूर्ण नाव</div>
-          <div className="flex-1 min-w-0 px-3.5 py-3 font-bold text-[#29150b] text-base sm:text-lg break-words flex items-center">
-            {application.fullName || '-'}
-          </div>
-        </div>
-
-        {/* Row 3: 02. लिंग & 03. जन्म दिनांक व वय */}
-        <div className={rowPairClass}>
-          <div className="flex min-w-0">
-            <div className={labelColClass}>02. लिंग</div>
-            <div className="flex-1 min-w-0 px-3.5 py-3 flex flex-wrap gap-x-3.5 gap-y-1.5 items-center font-semibold">
-              {(['पुरुष', 'स्त्री', 'इतर'] as const).map((g) => (
-                <span key={g} className="inline-flex items-center gap-2 whitespace-nowrap">
-                  <span
-                    className={`w-4.5 h-4.5 border border-[#7c2d12] rounded-xs inline-flex items-center justify-center text-xs font-bold ${
-                      application.gender === g ? 'bg-[#c2410c] text-white' : ''
-                    }`}
-                  >
-                    {application.gender === g ? '✓' : ''}
-                  </span>
-                  {g}
+              {application.targetLevel === 'विभागीय कार्यकारिणी' && application.division && (
+                <span>
+                  विभाग: <strong>{application.division}</strong>
                 </span>
-              ))}
-            </div>
-          </div>
-          <div className="flex min-w-0">
-            <div className={halfLabelClass}>03. जन्म दिनांक / वय</div>
-            <div className="flex-1 min-w-0 px-3.5 py-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
-              <strong className="font-mono whitespace-nowrap text-base sm:text-lg">{application.dob || '-'}</strong>
-              <span className="whitespace-nowrap">
-                वय: <strong>{application.age ? `${application.age} वर्षे` : '-'}</strong>
+              )}
+              {application.targetDistrict && application.targetLevel === 'जिल्हा कार्यकारिणी' && (
+                <span>
+                  जिल्हा: <strong>{application.targetDistrict}</strong>
+                </span>
+              )}
+              {application.targetWing && application.targetLevel === 'इतर कक्ष कार्यकारिणी' && (
+                <span>
+                  कक्ष: <strong>{application.targetWing}</strong>
+                </span>
+              )}
+              <span>
+                08. इच्छुक पद:{' '}
+                <strong className="text-[#9a3412] underline">{application.targetPost}</strong>
               </span>
             </div>
           </div>
-        </div>
 
-        {/* Row 4: 04. मोबाईल नं. & 05. ई मेल */}
-        <div className={rowPairClass}>
-          <div className="flex min-w-0">
-            <div className={labelColClass}>04. मोबाईल नं.</div>
-            <div className="flex-1 min-w-0 px-3.5 py-3 font-mono font-bold break-all flex items-center text-base sm:text-lg">
-              {application.mobile || '-'}
-              {application.alternateMobile ? ` / ${application.alternateMobile}` : ''}
+          {/* Row 2: 01. संपूर्ण नाव */}
+          <div className="flex">
+            <div className={labelColClass}>01. संपूर्ण नाव</div>
+            <div className="flex-1 min-w-0 px-3 py-2 font-bold text-[#29150b] text-base break-words flex items-center">
+              {application.fullName || '-'}
             </div>
           </div>
-          <div className="flex min-w-0">
-            <div className={halfLabelClass}>05. ई-मेल</div>
-            <div className="flex-1 min-w-0 px-3.5 py-3 font-mono break-all flex items-center text-sm sm:text-base">
-              {application.email || '-'}
-            </div>
-          </div>
-        </div>
 
-        {/* Row 5: 06. कायमचा पत्ता */}
-        <div className="flex">
-          <div className={labelColClass}>06. कायमचा पत्ता</div>
-          <div className={`flex-1 min-w-0 px-3.5 py-3 ${addressGridClass}`}>
-            <div className="min-w-0 break-words">
-              <span className="text-[#7c2d12]">घर नं: </span>
-              <strong>{application.houseNo || '-'}</strong>
-            </div>
-            <div className={isFixedA4 ? 'col-span-2 min-w-0 break-words' : 'sm:col-span-2 min-w-0 break-words'}>
-              <span className="text-[#7c2d12]">गल्ली/नगर: </span>
-              <strong>{application.street || '-'}</strong>
-            </div>
-            <div className="min-w-0 break-words">
-              <span className="text-[#7c2d12]">गाव/शहर: </span>
-              <strong>{application.village || '-'}</strong>
-            </div>
-            <div className="min-w-0 break-words">
-              <span className="text-[#7c2d12]">पोस्ट: </span>
-              <span>{application.post || '-'}</span>
-            </div>
-            <div className="min-w-0 break-words">
-              <span className="text-[#7c2d12]">तालुका: </span>
-              <span>{application.taluka || '-'}</span>
-            </div>
-            <div className="min-w-0 break-words">
-              <span className="text-[#7c2d12]">जिल्हा: </span>
-              <strong>{application.district || '-'}</strong>
-            </div>
-            <div className="min-w-0 break-words">
-              <span className="text-[#7c2d12]">पिन कोड: </span>
-              <strong className="font-mono">{application.pincode || '-'}</strong>
-            </div>
-          </div>
-        </div>
-
-        {/* Row 6: 07. व्यवसाय */}
-        <div className="flex">
-          <div className={labelColClass}>07. व्यवसाय</div>
-          <div className="flex-1 min-w-0 px-3.5 py-3 flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
-            <span className="bg-[#ffedd5] px-3.5 py-1.5 rounded font-bold text-[#5c1d05] border border-[#df9c5c]">
-              {application.occupationType}
-            </span>
-            <span className="min-w-0 break-words">
-              <span className="text-[#7c2d12]">पदनाम / स्वरूप: </span>
-              <strong>{application.designationOrBusiness || '-'}</strong>
-            </span>
-          </div>
-        </div>
-
-        {/* Row 7: 09. आजीवन सभासदत्व & 10. राजकीय सक्रियता */}
-        <div className={rowPairClass}>
-          <div className="flex min-w-0">
-            <div className={labelColClass}>09. आजीवन सभासद</div>
-            <div className="flex-1 min-w-0 px-3.5 py-3 break-words flex items-center">
-              <div>
-                <strong>{application.isLifeMember ? 'होय' : 'नाही'}</strong>
-                {application.isLifeMember && (
-                  <span className="ml-1.5 text-sm sm:text-base">
-                    (क्र: <strong className="font-mono">{application.lifeMemberNo || '-'}</strong>, पासून:{' '}
-                    {application.lifeMemberSince || '-'})
+          {/* Row 3: 02. लिंग & 03. जन्म दिनांक व वय */}
+          <div className={rowPairClass}>
+            <div className="flex min-w-0">
+              <div className={labelColClass}>02. लिंग</div>
+              <div className="flex-1 min-w-0 px-3 py-2 flex flex-wrap gap-x-3 gap-y-1 items-center font-semibold">
+                {(['पुरुष', 'स्त्री', 'इतर'] as const).map((g) => (
+                  <span key={g} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <span
+                      className={`w-4 h-4 border border-[#7c2d12] rounded-xs inline-flex items-center justify-center text-xs font-bold ${
+                        application.gender === g ? 'bg-[#c2410c] text-white' : ''
+                      }`}
+                    >
+                      {application.gender === g ? '✓' : ''}
+                    </span>
+                    {g}
                   </span>
-                )}
+                ))}
+              </div>
+            </div>
+            <div className="flex min-w-0">
+              <div className={halfLabelClass}>03. जन्म दिनांक / वय</div>
+              <div className="flex-1 min-w-0 px-3 py-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+                <strong className="font-mono whitespace-nowrap text-sm sm:text-base">{application.dob || '-'}</strong>
+                <span className="whitespace-nowrap">
+                  वय: <strong>{application.age ? `${application.age} वर्षे` : '-'}</strong>
+                </span>
               </div>
             </div>
           </div>
-          <div className="flex min-w-0">
-            <div className={halfLabelClass}>10. राजकीय सक्रियता</div>
-            <div className="flex-1 min-w-0 px-3.5 py-3 break-words flex items-center">
-              <div>
-                <strong>{application.isPoliticalActive ? 'होय' : 'नाही'}</strong>
-                {application.isPoliticalActive && (
-                  <span className="ml-1.5 text-sm sm:text-base">
-                    ({application.politicalParty || '-'} - {application.politicalDesignation || '-'})
-                  </span>
+
+          {/* Row 4: 04. मोबाईल नं. & 05. ई मेल */}
+          <div className={rowPairClass}>
+            <div className="flex min-w-0">
+              <div className={labelColClass}>04. मोबाईल नं.</div>
+              <div className="flex-1 min-w-0 px-3 py-2 font-mono font-bold flex flex-wrap items-center gap-x-1 text-sm sm:text-base">
+                <span className="whitespace-nowrap">{application.mobile || '-'}</span>
+                {application.alternateMobile && (
+                  <span className="whitespace-nowrap">/ {application.alternateMobile}</span>
                 )}
               </div>
             </div>
+            <div className="flex min-w-0">
+              <div className={halfLabelClass}>05. ई-मेल</div>
+              <div className="flex-1 min-w-0 px-3 py-2 font-mono break-all flex items-center text-sm">
+                {application.email || '-'}
+              </div>
+            </div>
           </div>
-        </div>
 
-        {/* Row 8: 11. मासिक योगदान & 12. पद्धत */}
-        <div className={rowPairClass}>
-          <div className="flex min-w-0">
-            <div className={labelColClass}>11. मासिक योगदान</div>
-            <div className="flex-1 min-w-0 px-3.5 py-3 flex items-center">
-              {application.monthlyContribution ? (
-                <strong className="font-mono text-[#9a3412] text-base sm:text-lg">
-                  रु. {application.monthlyContribution}/-
+          {/* Row 5: 06. कायमचा पत्ता */}
+          <div className="flex">
+            <div className={labelColClass}>06. कायमचा पत्ता</div>
+            <div className={`flex-1 min-w-0 px-3 py-2 ${addressGridClass}`}>
+              <div className="min-w-0 break-words">
+                <span className="text-[#7c2d12]">घर नं: </span>
+                <strong>{application.houseNo || '-'}</strong>
+              </div>
+              <div className={isFixedA4 ? 'col-span-2 min-w-0 break-words' : 'sm:col-span-2 min-w-0 break-words'}>
+                <span className="text-[#7c2d12]">गल्ली/नगर: </span>
+                <strong>{application.street || '-'}</strong>
+              </div>
+              <div className="min-w-0 break-words">
+                <span className="text-[#7c2d12]">गाव/शहर: </span>
+                <strong>{application.village || '-'}</strong>
+              </div>
+              <div className="min-w-0 break-words">
+                <span className="text-[#7c2d12]">पोस्ट: </span>
+                <span>{application.post || '-'}</span>
+              </div>
+              <div className="min-w-0 break-words">
+                <span className="text-[#7c2d12]">तालुका: </span>
+                <span>{application.taluka || '-'}</span>
+              </div>
+              <div className="min-w-0 break-words">
+                <span className="text-[#7c2d12]">जिल्हा: </span>
+                <strong>{application.district || '-'}</strong>
+              </div>
+              <div className="min-w-0 break-words">
+                <span className="text-[#7c2d12]">पिन कोड: </span>
+                <strong className="font-mono">{application.pincode || '-'}</strong>
+              </div>
+            </div>
+          </div>
+
+          {/* Row 6: 07. व्यवसाय */}
+          <div className="flex">
+            <div className={labelColClass}>07. व्यवसाय</div>
+            <div className="flex-1 min-w-0 px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="bg-[#ffedd5] px-2.5 py-0.5 rounded font-bold text-[#5c1d05] border border-[#df9c5c]">
+                {application.occupationType}
+              </span>
+              <span className="min-w-0 break-words">
+                <span className="text-[#7c2d12]">पदनाम / स्वरूप: </span>
+                <strong>{application.designationOrBusiness || '-'}</strong>
+              </span>
+            </div>
+          </div>
+
+          {/* Row 7: 09. आजीवन सभासदत्व & 10. राजकीय सक्रियता */}
+          <div className={rowPairClass}>
+            <div className="flex min-w-0">
+              <div className={labelColClass}>09. आजीवन सभासद</div>
+              <div className="flex-1 min-w-0 px-3 py-2 break-words flex items-center">
+                <div>
+                  <strong>{application.isLifeMember ? 'होय' : 'नाही'}</strong>
+                  {application.isLifeMember && (
+                    <span className="ml-1.5 text-sm">
+                      (क्र: <strong className="font-mono">{application.lifeMemberNo || '-'}</strong>, पासून:{' '}
+                      {application.lifeMemberSince || '-'})
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+            <div className="flex min-w-0">
+              <div className={halfLabelClass}>10. राजकीय सक्रियता</div>
+              <div className="flex-1 min-w-0 px-3 py-2 break-words flex items-center">
+                <div>
+                  <strong>{application.isPoliticalActive ? 'होय' : 'नाही'}</strong>
+                  {application.isPoliticalActive && (
+                    <span className="ml-1.5 text-sm">
+                      ({application.politicalParty || '-'} - {application.politicalDesignation || '-'})
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Row 8: 11. मासिक योगदान & 12. पद्धत */}
+          <div className={rowPairClass}>
+            <div className="flex min-w-0">
+              <div className={labelColClass}>11. मासिक योगदान</div>
+              <div className="flex-1 min-w-0 px-3 py-2 flex items-center">
+                {application.monthlyContribution ? (
+                  <strong className="font-mono text-[#9a3412] text-base">
+                    रु. {application.monthlyContribution}/-
+                  </strong>
+                ) : (
+                  <span className="text-[#8c5a3c] italic">ऐच्छिक</span>
+                )}
+              </div>
+            </div>
+            <div className="flex min-w-0">
+              <div className={halfLabelClass}>12. जमा पद्धत</div>
+              <div className="flex-1 min-w-0 px-3 py-2 flex items-center">
+                <strong className="text-[#5c1d05] bg-[#ffedd5] px-2.5 py-0.5 rounded border border-[#df9c5c]">
+                  {application.paymentFrequency || 'सहामाही'}
                 </strong>
-              ) : (
-                <span className="text-[#8c5a3c] italic">ऐच्छिक</span>
-              )}
-            </div>
-          </div>
-          <div className="flex min-w-0">
-            <div className={halfLabelClass}>12. जमा पद्धत</div>
-            <div className="flex-1 min-w-0 px-3.5 py-3 flex items-center">
-              <strong className="text-[#5c1d05] bg-[#ffedd5] px-3.5 py-1 rounded border border-[#df9c5c]">
-                {application.paymentFrequency || 'सहामाही'}
-              </strong>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Row 9: 13. आदर्श आचारसंहिता */}
-        <div className="flex bg-[#fffaf4]">
-          <div className={labelColClass}>13. आदर्श आचारसंहिता</div>
-          <div className="flex-1 min-w-0 px-3.5 py-3 text-sm sm:text-base leading-relaxed flex items-center">
-            <div>
-              मराठा सेवा संघाच्या आदर्श आचार संहितेचे पालन करणे मजवर बंधनकारक राहील. पदाचा कालावधी 3 वर्षांचा राहील; आचारसंहिता भंग झाल्यास पदमुक्त करण्याचे अधिकार कार्यकारिणीला असतील.{' '}
-              <strong className="text-[#9a3412]">[✓] हमीपत्र मान्य आहे.</strong>
-            </div>
+        {/* Family Members Table */}
+        <div className="pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <h3 className="font-bold text-sm sm:text-base font-noto text-[#7c2d12]">
+              ❖ कौटुंबिक माहिती ❖
+            </h3>
+            <span className="text-xs sm:text-sm text-[#7c2d12] font-medium">
+              अर्जदार: {application.fullName} | नोंदणी क्र. {application.id || 'MSS-2026'}
+            </span>
           </div>
-        </div>
-      </div>
 
-      {/* Compact Photo, Place/Date & Signature Strip */}
-      <div className={`${photoSignRowClass} mb-4`}>
-        <div className="flex items-end gap-4.5">
-          <div className="w-24 h-30 sm:w-28 sm:h-34 border-2 border-[#7c2d12] bg-[#fff8f0] flex items-center justify-center overflow-hidden flex-shrink-0 shadow-sm">
-            {application.photoUrl ? (
-              <img
-                src={application.photoUrl}
-                alt="अर्जदार फोटो"
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <span className="text-sm text-[#8c5a3c] font-bold text-center p-1">
-                फोटो
-              </span>
-            )}
-          </div>
-          <div className="text-sm sm:text-base space-y-2 text-[#431407] min-w-0">
-            <div className="break-words">
-              ठिकाण: <strong>{application.submissionPlace || application.village || '-'}</strong>
-            </div>
-            <div>
-              दिनांक: <strong className="font-mono">{application.submissionDate}</strong>
-            </div>
-          </div>
-        </div>
-
-        <div className="text-right flex flex-col items-end">
-          <div className="w-52 h-24 border-b-2 border-[#7c2d12] flex items-center justify-center p-1 bg-[#fffaf4] shadow-xs">
-            {application.signatureUrl ? (
-              <img
-                src={application.signatureUrl}
-                alt="स्वाक्षरी"
-                className="max-h-20 max-w-full object-contain"
-              />
-            ) : (
-              <span className="text-sm text-[#8c5a3c]">स्वाक्षरी</span>
-            )}
-          </div>
-          <span className="text-sm sm:text-base font-bold text-[#5c1d05] mt-2 block">
-            अर्जदाराची स्वाक्षरी ({application.fullName || 'अर्जदार'})
-          </span>
-        </div>
-      </div>
-
-      {/* Family Members Table on the SAME A4 Page */}
-      <div className="mt-4 pt-4 border-t-2 border-dashed border-[#c2410c]/70">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-          <h3 className="font-bold text-base sm:text-lg font-noto text-[#7c2d12]">
-            ❖ कौटुंबिक माहिती ❖
-          </h3>
-          <span className="text-sm sm:text-base text-[#7c2d12] font-medium">
-            अर्जदार: {application.fullName} | नोंदणी क्र. {application.id || 'MSS-2026'}
-          </span>
-        </div>
-
-        <div className={isFixedA4 ? '' : 'overflow-x-auto'}>
-          <table className="w-full text-left text-sm sm:text-base border border-[#7c2d12] border-collapse">
-            <thead>
-              <tr className="bhagwa-texture-medium border-b-2 border-[#7c2d12] text-[#431407] font-bold">
-                <th className="px-3.5 py-2.5 text-center w-12 border-r border-[#7c2d12]/65">अ.क्र.</th>
-                <th className="px-4 py-2.5 border-r border-[#7c2d12]/65">कुटुंबातील सदस्याचे संपूर्ण नाव</th>
-                <th className="px-3.5 py-2.5 border-r border-[#7c2d12]/65">नाते</th>
-                <th className="px-3.5 py-2.5 border-r border-[#7c2d12]/65">जन्म दिनांक / वय</th>
-                <th className="px-3.5 py-2.5 border-r border-[#7c2d12]/65">व्यवसाय</th>
-                <th className="px-3.5 py-2.5">शिक्षण</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#7c2d12]/45 font-medium">
-              {application.familyMembers && application.familyMembers.length > 0 ? (
-                application.familyMembers.map((m, idx) => (
-                  <tr key={m.id || idx}>
-                    <td className="px-3.5 py-2.5 text-center font-bold border-r border-[#7c2d12]/50">
-                      {idx + 1}
-                    </td>
-                    <td className="px-4 py-2.5 font-bold text-[#29150b] border-r border-[#7c2d12]/50">
-                      {m.fullName || '-'}
-                    </td>
-                    <td className="px-3.5 py-2.5 border-r border-[#7c2d12]/50">{m.relation || '-'}</td>
-                    <td className="px-3.5 py-2.5 border-r border-[#7c2d12]/50">{m.dob || '-'}</td>
-                    <td className="px-3.5 py-2.5 border-r border-[#7c2d12]/50">{m.occupation || '-'}</td>
-                    <td className="px-3.5 py-2.5">{m.education || '-'}</td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={6} className="px-4 py-3.5 text-center text-[#8c5a3c] italic">
-                    कोणतीही कौटुंबिक माहिती नोंदवलेली नाही.
-                  </td>
+          <div className={isFixedA4 ? '' : 'overflow-x-auto'}>
+            <table className="w-full text-left text-xs sm:text-sm border border-[#7c2d12] border-collapse">
+              <thead>
+                <tr className="bhagwa-texture-medium border-b border-[#7c2d12] text-[#431407] font-bold">
+                  <th className="px-2.5 py-1.5 text-center w-10 border-r border-[#7c2d12]/65">अ.क्र.</th>
+                  <th className="px-3 py-1.5 border-r border-[#7c2d12]/65">कुटुंबातील सदस्याचे संपूर्ण नाव</th>
+                  <th className="px-2.5 py-1.5 border-r border-[#7c2d12]/65">नाते</th>
+                  <th className="px-2.5 py-1.5 border-r border-[#7c2d12]/65">जन्म दिनांक / वय</th>
+                  <th className="px-2.5 py-1.5 border-r border-[#7c2d12]/65">व्यवसाय</th>
+                  <th className="px-2.5 py-1.5">शिक्षण</th>
                 </tr>
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-[#7c2d12]/45 font-medium">
+                {application.familyMembers && application.familyMembers.length > 0 ? (
+                  application.familyMembers.map((m, idx) => (
+                    <tr key={m.id || idx}>
+                      <td className="px-2.5 py-1.5 text-center font-bold border-r border-[#7c2d12]/50">
+                        {idx + 1}
+                      </td>
+                      <td className="px-3 py-1.5 font-bold text-[#29150b] border-r border-[#7c2d12]/50">
+                        {m.fullName || '-'}
+                      </td>
+                      <td className="px-2.5 py-1.5 border-r border-[#7c2d12]/50">{m.relation || '-'}</td>
+                      <td className="px-2.5 py-1.5 border-r border-[#7c2d12]/50">{m.dob || '-'}</td>
+                      <td className="px-2.5 py-1.5 border-r border-[#7c2d12]/50">{m.occupation || '-'}</td>
+                      <td className="px-2.5 py-1.5">{m.education || '-'}</td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={6} className="px-3 py-2 text-center text-[#8c5a3c] italic">
+                      कोणतीही कौटुंबिक माहिती नोंदवलेली नाही.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
 
-        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-sm sm:text-base text-[#7c2d12] font-bold">
-          <span>मराठा सेवा संघ केंद्रीय कार्यालय, महाराष्ट्र</span>
-          <span>सचिव कार्यालय: {OFFICIAL_NOTICE.secretaryName}</span>
+        {/* Photo, Place/Date & Signature Strip */}
+        <div className={photoSignRowClass}>
+          <div className="flex items-end gap-4">
+            <div className="w-22 h-26 sm:w-24 sm:h-28 border-2 border-[#7c2d12] bg-[#fff8f0] flex items-center justify-center overflow-hidden flex-shrink-0 shadow-xs">
+              {application.photoUrl ? (
+                <img
+                  src={application.photoUrl}
+                  alt="अर्जदार फोटो"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <span className="text-sm text-[#8c5a3c] font-bold text-center p-1">
+                  फोटो
+                </span>
+              )}
+            </div>
+            <div className="text-sm space-y-1.5 text-[#431407] min-w-0">
+              <div className="break-words">
+                ठिकाण: <strong>{application.submissionPlace || application.village || '-'}</strong>
+              </div>
+              <div>
+                दिनांक: <strong className="font-mono">{application.submissionDate}</strong>
+              </div>
+            </div>
+          </div>
+
+          <div className="text-right flex flex-col items-end">
+            <div className="w-48 h-20 border-b-2 border-[#7c2d12] flex items-center justify-center p-1 bg-[#fffaf4] shadow-xs">
+              {application.signatureUrl ? (
+                <img
+                  src={application.signatureUrl}
+                  alt="स्वाक्षरी"
+                  className="max-h-16 max-w-full object-contain"
+                />
+              ) : (
+                <span className="text-sm text-[#8c5a3c]">स्वाक्षरी</span>
+              )}
+            </div>
+            <span className="text-sm font-bold text-[#5c1d05] mt-1.5 block">
+              अर्जदाराची स्वाक्षरी ({application.fullName || 'अर्जदार'})
+            </span>
+          </div>
         </div>
+
+        {/* भाग ४ अंतर्गत संघटनात्मक कार्य व कृती आराखडा (फोटो व सही खाली आणि हमीपत्रापूर्वी) */}
+        <div className="border border-[#7c2d12] divide-y divide-[#9a3412]/50 text-xs sm:text-sm">
+          <div className="bhagwa-texture-medium px-3 py-1.5 font-bold text-[#431407]">
+            भाग ४ अंतर्गत संघटनात्मक कार्य व कृती आराखडा
+          </div>
+          {organizationalQuestions.map((item, idx) => (
+            <div key={idx} className="bg-white">
+              <div className="bg-[#fff8ef] px-3 py-1.5 font-bold text-[#5c1d05] border-b border-[#7c2d12]/30 leading-snug">
+                {item.question}
+              </div>
+              <div
+                className={`px-3 py-2 text-[#29150b] whitespace-pre-wrap break-words font-medium ${item.minHeightClass}`}
+              >
+                {item.answer && item.answer.trim() ? item.answer.trim() : ''}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* 13. आदर्श आचारसंहिता व हमीपत्र (प्रश्न १-४ नंतर) */}
+        <div className="border border-[#7c2d12] bg-[#fffaf4]">
+          <div className="bg-[#fff3e4] px-3 py-1.5 font-bold text-[#5c1d05] border-b border-[#7c2d12]/60 text-sm">
+            13. आदर्श आचारसंहिता व हमीपत्र
+          </div>
+          <div className="px-3 py-2 text-xs sm:text-sm leading-relaxed space-y-1 text-[#29150b]">
+            <p>
+              १. मराठा सेवा संघाच्या आदर्श आचारसंहितेचे पालन करणे मजवर बंधनकारक राहील. २. पदाचा कालावधी ३ वर्षांचा राहील. ३. आचारसंहिता भंग झाल्यास पदमुक्त करण्याचे अधिकार वरिष्ठ कार्यकारिणी व केंद्रीय कार्यालयाला असतील.
+            </p>
+            <p className="font-bold text-[#5c1d05]">
+              ४. मराठा सेवा संघाच्या विचारधारेवर पूर्णपणे निष्ठा असल्याबद्दलचे प्रतिज्ञापत्र.{' '}
+              <strong className="text-[#9a3412] ml-1">[✓] हमीपत्र व प्रतिज्ञापत्र मान्य आहे.</strong>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Central Office Footer */}
+      <div className="pt-2 border-t border-dashed border-[#c2410c]/70 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#7c2d12] font-bold">
+        <span>मराठा सेवा संघ केंद्रीय कार्यालय, महाराष्ट्र</span>
+        <span>सचिव कार्यालय: {OFFICIAL_NOTICE.secretaryName}</span>
       </div>
     </div>
   );
@@ -481,8 +535,17 @@ export const FormPrintReplica: React.FC<FormPrintReplicaProps> = ({ application,
 
       const pageWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
+      const margin = 3;
+      const usableWidth = pageWidth - margin * 2;
+      const usableHeight = pageHeight - margin * 2;
 
-      pdf.addImage(dataUrl, 'PNG', 0, 0, pageWidth, pageHeight, undefined, 'FAST');
+      const scale = Math.min(usableWidth / img.width, usableHeight / img.height);
+      const renderWidth = img.width * scale;
+      const renderHeight = img.height * scale;
+      const offsetX = (pageWidth - renderWidth) / 2;
+      const offsetY = (pageHeight - renderHeight) / 2;
+
+      pdf.addImage(dataUrl, 'PNG', offsetX, offsetY, renderWidth, renderHeight, undefined, 'FAST');
 
       const safeName = (application.fullName || 'अर्जदार').replace(/[^a-zA-Z0-9_\u0900-\u097F_-]/g, '_');
       const safeId = (application.id || 'MSS-2026').replace(/[^a-zA-Z0-9_-]/g, '_');
@@ -546,12 +609,12 @@ export const FormPrintReplica: React.FC<FormPrintReplicaProps> = ({ application,
           <ReplicaDocumentBody application={application} id="printable-replica-document" />
         </div>
 
-        {/* Dedicated Off-Screen Fixed 720px Width Desktop-A4 Clone for PDF Export */}
+        {/* Dedicated Off-Screen Fixed 820px Width Desktop-A4 Clone for PDF Export */}
         <div
           aria-hidden="true"
           className="no-print fixed -left-[99999px] top-0 pointer-events-none select-none bg-white"
         >
-          <div ref={a4ExportRef} style={{ width: '720px', minHeight: '1180px', backgroundColor: '#ffffff' }}>
+          <div ref={a4ExportRef} style={{ width: '820px', minHeight: '1158px', backgroundColor: '#ffffff' }}>
             <ReplicaDocumentBody application={application} isFixedA4 />
           </div>
         </div>

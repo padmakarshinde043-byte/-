@@ -30,6 +30,7 @@ import {
   Send,
   Building2,
   ShieldCheck,
+  ClipboardList,
 } from 'lucide-react';
 
 interface ApplicationFormProps {
@@ -75,6 +76,10 @@ const initialFormData: ApplicationFormData = {
   familyMembers: [],
   photoUrl: '',
   signatureUrl: '',
+  previousPosts: '',
+  currentWorkInitiatives: '',
+  futureActionPlan: '',
+  fundraisingPlan: '',
   agreedToTerms: true,
   submissionDate: new Date().toLocaleDateString('en-GB'),
   submissionPlace: '',
@@ -887,15 +892,104 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
           </section>
 
           {/* ============================================================== */}
+          {/* भाग ४ अंतर्गत संघटनात्मक कार्य व कृती आराखडा (फोटो व सही खाली, हमीपत्रापूर्वी) */}
+          {/* ============================================================== */}
+          <section className="space-y-4 bhagwa-texture-soft border border-[#e9bd92] rounded-xl p-4 sm:p-5">
+            <div className="flex items-center gap-2 pb-2 border-b-2 border-[#edc69f]">
+              <ClipboardList className="w-5 h-5 text-[#c2410c] flex-shrink-0" />
+              <h3 className="text-base sm:text-lg font-bold text-[#5c1d05] font-noto">
+                भाग ४ अंतर्गत संघटनात्मक कार्य व कृती आराखडा
+              </h3>
+            </div>
+
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="field-previousPosts"
+                  className="block text-sm sm:text-base font-bold text-[#29150b]"
+                >
+                  १. मराठा सेवा संघात यापूर्वी भूषवलेली पदे
+                </label>
+                <textarea
+                  id="field-previousPosts"
+                  rows={2}
+                  maxLength={2000}
+                  value={formData.previousPosts || ''}
+                  onChange={(e) => handleInputChange('previousPosts', e.target.value)}
+                  placeholder="यापूर्वी भूषवलेल्या पदांचा तपशील (पदाचे नाव, स्तर व कार्यकाळ) लिहा..."
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#e7b587] bg-white text-[#29150b] text-sm sm:text-base font-medium focus:outline-none focus:border-[#c2410c] resize-y"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="field-currentWorkInitiatives"
+                  className="block text-sm sm:text-base font-bold text-[#29150b] leading-snug"
+                >
+                  २. सध्याच्या पदावर काम करताना संघटना बांधणी, संघटना विस्तार आणि मराठा सेवा संघाचे परिवर्तनवादी विचार रूजविण्यासाठी केलेले प्रयत्न आणि राबविलेले उपक्रम. (जयंती, पुण्यतिथी, गुणवंतांचे सत्कार इत्यादी नेहमीचे कार्यक्रम वगळता)
+                </label>
+                <textarea
+                  id="field-currentWorkInitiatives"
+                  rows={3}
+                  maxLength={2000}
+                  value={formData.currentWorkInitiatives || ''}
+                  onChange={(e) => handleInputChange('currentWorkInitiatives', e.target.value)}
+                  placeholder="संघटना बांधणी, विस्तार व परिवर्तनवादी विचारांच्या प्रसारासाठी राबवलेले विशेष उपक्रम लिहा..."
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#e7b587] bg-white text-[#29150b] text-sm sm:text-base font-medium focus:outline-none focus:border-[#c2410c] resize-y"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="field-futureActionPlan"
+                  className="block text-sm sm:text-base font-bold text-[#29150b] leading-snug"
+                >
+                  ३. नवीन पद स्वीकारल्यानंतर संघटना बांधणी, संघटना विस्तार आणि मराठा सेवा संघाचे परिवर्तनवादी विचार रूजविण्यासाठी करणार असलेल्या प्रयत्न आणि राबविणार असलेले उपक्रम याबाबतचा कालबद्ध कृती आराखडा.
+                </label>
+                <textarea
+                  id="field-futureActionPlan"
+                  rows={3}
+                  maxLength={2000}
+                  value={formData.futureActionPlan || ''}
+                  onChange={(e) => handleInputChange('futureActionPlan', e.target.value)}
+                  placeholder="आगामी काळातील संघटना विस्तार व परिवर्तनवादी उपक्रमांचा कालबद्ध कृती आराखडा लिहा..."
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#e7b587] bg-white text-[#29150b] text-sm sm:text-base font-medium focus:outline-none focus:border-[#c2410c] resize-y"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="field-fundraisingPlan"
+                  className="block text-sm sm:text-base font-bold text-[#29150b]"
+                >
+                  ४. संघटनेच्या कामासाठी निधी उभारण्याचा कृती कार्यक्रम.
+                </label>
+                <textarea
+                  id="field-fundraisingPlan"
+                  rows={2}
+                  maxLength={2000}
+                  value={formData.fundraisingPlan || ''}
+                  onChange={(e) => handleInputChange('fundraisingPlan', e.target.value)}
+                  placeholder="संघटनेच्या कार्यासाठी निधी संकलनाचा कृती कार्यक्रम लिहा..."
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#e7b587] bg-white text-[#29150b] text-sm sm:text-base font-medium focus:outline-none focus:border-[#c2410c] resize-y"
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* ============================================================== */}
           {/* भाग 8: आदर्श आचारसंहिता, ठिकाण/दिनांक व हमीपत्र */}
           {/* ============================================================== */}
           <section id="field-agreedToTerms" className="bhagwa-texture-soft border border-[#e9bd92] rounded-xl p-4 sm:p-5 space-y-3.5">
             <h3 className="text-base sm:text-lg font-bold text-[#5c1d05] font-noto">
               13. आदर्श आचारसंहिता व हमीपत्र
             </h3>
-            <div className="bg-white p-3.5 rounded-lg border border-[#e7b587] text-[#29150b] text-sm leading-relaxed space-y-2">
-              <p>
-                मराठा सेवा संघाच्या आदर्श आचारसंहितेचे पालन करणे बंधनकारक राहील. राज्य/संबंधित कार्यकारिणीतील पदाचा कालावधी 3 वर्षांचा राहील. परंतु आचारसंहितेचे पालन न केल्यास पदाधिकाऱ्याला पदमुक्त करण्याचे सर्व अधिकार वरिष्ठ कार्यकारिणीला व केंद्रीय कार्यालयाला असतील.
+            <div className="bg-white p-3.5 rounded-lg border border-[#e7b587] text-[#29150b] text-sm leading-relaxed space-y-1.5">
+              <p>१. मराठा सेवा संघाच्या आदर्श आचारसंहितेचे पालन करणे बंधनकारक राहील.</p>
+              <p>२. राज्य/संबंधित कार्यकारिणीतील पदाचा कालावधी 3 वर्षांचा राहील.</p>
+              <p>३. आचारसंहितेचे पालन न केल्यास पदाधिकाऱ्याला पदमुक्त करण्याचे सर्व अधिकार वरिष्ठ कार्यकारिणीला व केंद्रीय कार्यालयाला असतील.</p>
+              <p className="font-bold text-[#5c1d05]">
+                ४. मराठा सेवा संघाच्या विचारधारेवर पूर्णपणे निष्ठा असल्याबद्दलचे प्रतिज्ञापत्र.
               </p>
             </div>
 

@@ -98,6 +98,12 @@ export interface ApplicationFormData {
   photoUrl: string;
   signatureUrl: string;
 
+  // संघटनात्मक अनुभव व कृती आराखडा (४ प्रश्न)
+  previousPosts?: string;
+  currentWorkInitiatives?: string;
+  futureActionPlan?: string;
+  fundraisingPlan?: string;
+
   // १३. हमीपत्र व आचारसंहिता
   agreedToTerms: boolean;
   submissionDate: string;

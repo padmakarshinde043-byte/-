@@ -174,6 +174,10 @@ export const APPLICATION_EXPORT_HEADERS: string[] = [
   'कौटुंबिक माहिती तपशील',
   'हमीपत्र संमती',
   'अर्ज ठिकाण',
+  'यापूर्वी भूषवलेली पदे',
+  'सध्याच्या पदावरील उपक्रम व प्रयत्न',
+  'नवीन पदाचा कालबद्ध कृती आराखडा',
+  'निधी उभारण्याचा कृती कार्यक्रम',
 ];
 
 /**
@@ -234,6 +238,10 @@ export function applicationToExportRow(app: ApplicationFormData): (string | numb
     familyDetails || '-',
     app.agreedToTerms ? 'मान्य' : 'नाही',
     app.submissionPlace || '',
+    app.previousPosts || '-',
+    app.currentWorkInitiatives || '-',
+    app.futureActionPlan || '-',
+    app.fundraisingPlan || '-',
   ];
 }
 
@@ -394,8 +402,12 @@ export function buildEmailShareUrl(
 
 मासिक आर्थिक योगदान: ${contributionText}
 कौटुंबिक सदस्य संख्या: ${(app.familyMembers || []).length}
+यापूर्वी भूषवलेली पदे: ${app.previousPosts || '-'}
+सध्याचे उपक्रम व प्रयत्न: ${app.currentWorkInitiatives || '-'}
+नवीन पदाचा कालबद्ध कृती आराखडा: ${app.futureActionPlan || '-'}
+निधी उभारण्याचा कृती कार्यक्रम: ${app.fundraisingPlan || '-'}
 
-मी मराठा सेवा संघाच्या आदर्श आचार संहितेचे तंतोतंत पालन करण्याचे मान्य करतो.
+मी मराठा सेवा संघाच्या विचारधारेवर पूर्णपणे निष्ठा बाळगण्याचे प्रतिज्ञापत्र व आदर्श आचारसंहितेचे तंतोतंत पालन करण्याचे मान्य करतो.
 
 आपला नम्र,
 ${app.fullName}

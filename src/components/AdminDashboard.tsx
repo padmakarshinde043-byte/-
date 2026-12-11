@@ -180,7 +180,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     const workbook = XLSX.utils.book_new();
     const mainWorksheet = XLSX.utils.aoa_to_sheet(sheetRows);
     mainWorksheet['!cols'] = APPLICATION_EXPORT_HEADERS.map((header, idx) => ({
-      wch: idx === 28 ? 48 : Math.max(header.length + 6, 18),
+      wch: idx === 28 ? 48 : idx >= 31 ? 42 : Math.max(header.length + 6, 18),
     }));
     XLSX.utils.book_append_sheet(workbook, mainWorksheet, 'अर्ज यादी');
 
