@@ -31,7 +31,7 @@ export const EXECUTIVE_BODIES = [
 
 export type ExecutiveBody = (typeof EXECUTIVE_BODIES)[number];
 
-// १० अधिकृत पदे (Official 10 Designations for all bodies)
+// 10 अधिकृत पदे (Official 10 Designations for all bodies)
 export const OFFICIAL_POSTS = [
   'अध्यक्ष',
   'कार्याध्यक्ष',

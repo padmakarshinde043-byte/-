@@ -64,8 +64,14 @@ export const Header: React.FC<HeaderProps> = () => {
               महाराष्ट्र राज्य केंद्रीय कार्यालय
             </p>
 
-            <div className="mt-1.5 inline-block bhagwa-texture-medium text-[#431407] border border-[#df9c5c] font-bold text-[11px] sm:text-xs px-3 py-1 rounded-md shadow-2xs">
-              राज्य, विभागीय, जिल्हा व इतर कक्ष - पदाधिकारी माहिती संकलन अर्ज 2026
+            <div className="mt-1.5 inline-block bhagwa-texture-deep text-white border border-[#9a3412] font-extrabold text-sm sm:text-base px-4 py-1 rounded-md shadow-xs tracking-wide">
+              कार्यकारिणी निवड प्रक्रिया 2027 - 2030
+            </div>
+
+            <div className="mt-1.5 block">
+              <span className="inline-block bhagwa-texture-medium text-[#431407] border border-[#df9c5c] font-bold text-[11px] sm:text-xs px-3 py-1 rounded-md shadow-2xs">
+                राज्य, विभागीय, जिल्हा व इतर कक्ष - पदाधिकारी माहिती संकलन अर्ज
+              </span>
             </div>
           </div>
 

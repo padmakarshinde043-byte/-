@@ -103,7 +103,7 @@ test('generateCsvContent prefixes UTF-8 BOM and outputs rows', () => {
       status: 'मंजूर',
       previousPosts: 'जिल्हा सचिव',
       currentWorkInitiatives: 'सदस्यता मोहीम व विचारप्रसार उपक्रम',
-      futureActionPlan: '६ महिन्यांत सर्व तालुका कार्यकारिणी पूर्ण करणे',
+      futureActionPlan: '6 महिन्यांत सर्व तालुका कार्यकारिणी पूर्ण करणे',
       fundraisingPlan: 'वार्षिक आजीवन सभासद निधी मोहीम',
     },
   ];

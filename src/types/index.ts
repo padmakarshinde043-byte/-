@@ -35,33 +35,33 @@ export interface ApplicationFormData {
   createdAt?: string;
   status?: ApplicationStatus;
 
-  // ०. मुख्य निवड: चार कार्यकारिणी पैकी कोणती कार्यकारिणी
+  // 0. मुख्य निवड: चार कार्यकारिणी पैकी कोणती कार्यकारिणी
   targetLevel: TargetLevel;
   division?: string;        // विभागीय निवडल्यास विभाग
   targetDistrict?: string;  // जिल्हा कार्यकारिणी असल्यास जिल्हा
-  targetWing: string;       // इतर कक्ष असल्यास ३३ पैकी कक्ष
+  targetWing: string;       // इतर कक्ष असल्यास 33 पैकी कक्ष
 
-  // इच्छुक पद (१० पदे)
+  // इच्छुक पद (10 पदे)
   targetPost: string;
 
-  // ०१. संपूर्ण नाव
+  // 01. संपूर्ण नाव
   fullName: string;
 
-  // ०२. लिंग
+  // 02. लिंग
   gender: Gender;
 
-  // ०३. जन्म दिनांक व वय
+  // 03. जन्म दिनांक व वय
   dob: string;
   age: number | string;
 
-  // ०४. मोबाईल नं.
+  // 04. मोबाईल नं.
   mobile: string;
   alternateMobile?: string;
 
-  // ०५. ई मेल
+  // 05. ई मेल
   email: string;
 
-  // ०६. कायमचा पत्ता
+  // 06. कायमचा पत्ता
   houseNo: string;
   street: string;
   village: string;
@@ -70,25 +70,25 @@ export interface ApplicationFormData {
   district: string;
   pincode: string;
 
-  // ०७. व्यवसाय
+  // 07. व्यवसाय
   occupationType: OccupationType;
   designationOrBusiness: string;
 
-  // ०९. मराठा सेवा संघाचे आजीवन सभासद आहात का ?
+  // 09. मराठा सेवा संघाचे आजीवन सभासद आहात का ?
   isLifeMember: boolean;
   lifeMemberSince?: string;
   lifeMemberNo?: string;
 
-  // १०. आपण किंवा आपल्या कुटूंबातील इतर सदस्य राजकीय पक्षात सक्रिय आहेत काय ?
+  // 10. आपण किंवा आपल्या कुटूंबातील इतर सदस्य राजकीय पक्षात सक्रिय आहेत काय ?
   isPoliticalActive: boolean;
   politicalParty?: string;
   politicalDesignation?: string;
 
-  // ११. दरमहा किमान रक्कम रुपये (१, २, ३, ४, ५ हजार रुपये - ऐच्छिक)
+  // 11. दरमहा किमान रक्कम रुपये (1, 2, 3, 4, 5 हजार रुपये - ऐच्छिक)
   monthlyContribution?: number | null;
   customContribution?: number;
 
-  // १२. आर्थिक योगदान जमा करण्याची पद्धत
+  // 12. आर्थिक योगदान जमा करण्याची पद्धत
   paymentFrequency?: PaymentFrequency;
 
   // कौटुंबिक माहिती
@@ -98,13 +98,13 @@ export interface ApplicationFormData {
   photoUrl: string;
   signatureUrl: string;
 
-  // संघटनात्मक अनुभव व कृती आराखडा (४ प्रश्न)
+  // संघटनात्मक अनुभव व कृती आराखडा (4 प्रश्न)
   previousPosts?: string;
   currentWorkInitiatives?: string;
   futureActionPlan?: string;
   fundraisingPlan?: string;
 
-  // १३. हमीपत्र व आचारसंहिता
+  // 13. हमीपत्र व आचारसंहिता
   agreedToTerms: boolean;
   submissionDate: string;
   submissionPlace: string;

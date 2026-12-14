@@ -62,7 +62,7 @@ export function validateApplication(data: Partial<ApplicationFormData>): {
 } {
   const errors: Record<string, string> = {};
 
-  // १. कार्यकारिणी निवड (सुरुवातीचा प्रश्न)
+  // 1. कार्यकारिणी निवड (सुरुवातीचा प्रश्न)
   if (!data.targetLevel) {
     errors.targetLevel = 'कृपया आपण कोणत्या कार्यकारिणीसाठी अर्ज करत आहात ते निवडा.';
   } else if (data.targetLevel === 'विभागीय कार्यकारिणी' && !data.division) {
@@ -71,12 +71,12 @@ export function validateApplication(data: Partial<ApplicationFormData>): {
     errors.targetWing = 'कृपया कक्ष निवडा.';
   }
 
-  // २. इच्छुक पद
+  // 2. इच्छुक पद
   if (!data.targetPost || !data.targetPost.trim()) {
     errors.targetPost = 'कृपया इच्छुक पद निवडा.';
   }
 
-  // ३. वैयक्तिक माहिती
+  // 3. वैयक्तिक माहिती
   if (!data.fullName || !data.fullName.trim()) {
     errors.fullName = 'कृपया आपले संपूर्ण नाव प्रविष्ट करा.';
   }

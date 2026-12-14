@@ -48,24 +48,24 @@ const ReplicaDocumentBody: React.FC<ReplicaDocumentBodyProps> = ({
 
   const organizationalQuestions = [
     {
-      question: '१. मराठा सेवा संघात यापूर्वी भूषवलेली पदे',
+      question: '1. मराठा सेवा संघात यापूर्वी भूषवलेली पदे',
       answer: application.previousPosts,
       minHeightClass: 'min-h-[30px]',
     },
     {
       question:
-        '२. सध्याच्या पदावर काम करताना संघटना बांधणी, संघटना विस्तार आणि मराठा सेवा संघाचे परिवर्तनवादी विचार रूजविण्यासाठी केलेले प्रयत्न आणि राबविलेले उपक्रम. (जयंती, पुण्यतिथी, गुणवंतांचे सत्कार इत्यादी नेहमीचे कार्यक्रम वगळता)',
+        '2. सध्याच्या पदावर काम करताना संघटना बांधणी, संघटना विस्तार आणि मराठा सेवा संघाचे परिवर्तनवादी विचार रूजविण्यासाठी केलेले प्रयत्न आणि राबविलेले उपक्रम. (जयंती, पुण्यतिथी, गुणवंतांचे सत्कार इत्यादी नेहमीचे कार्यक्रम वगळता)',
       answer: application.currentWorkInitiatives,
       minHeightClass: 'min-h-[38px]',
     },
     {
       question:
-        '३. नवीन पद स्वीकारल्यानंतर संघटना बांधणी, संघटना विस्तार आणि मराठा सेवा संघाचे परिवर्तनवादी विचार रूजविण्यासाठी करणार असलेल्या प्रयत्न आणि राबविणार असलेले उपक्रम याबाबतचा कालबद्ध कृती आराखडा.',
+        '3. नवीन पद स्वीकारल्यानंतर संघटना बांधणी, संघटना विस्तार आणि मराठा सेवा संघाचे परिवर्तनवादी विचार रूजविण्यासाठी करणार असलेल्या प्रयत्न आणि राबविणार असलेले उपक्रम याबाबतचा कालबद्ध कृती आराखडा.',
       answer: application.futureActionPlan,
       minHeightClass: 'min-h-[38px]',
     },
     {
-      question: '४. संघटनेच्या कामासाठी निधी उभारण्याचा कृती कार्यक्रम.',
+      question: '4. संघटनेच्या कामासाठी निधी उभारण्याचा कृती कार्यक्रम.',
       answer: application.fundraisingPlan,
       minHeightClass: 'min-h-[30px]',
     },
@@ -122,6 +122,11 @@ const ReplicaDocumentBody: React.FC<ReplicaDocumentBodyProps> = ({
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#7c2d12] font-noto tracking-wide leading-tight">
               मराठा सेवा संघ
             </h2>
+            <div className="mt-1">
+              <span className="inline-block bhagwa-texture-deep text-white font-extrabold text-sm sm:text-base px-4 py-0.5 rounded shadow-2xs tracking-wide">
+                कार्यकारिणी निवड प्रक्रिया 2027 - 2030
+              </span>
+            </div>
             <div className="mt-1.5 bhagwa-texture-medium text-[#431407] border border-[#df9c5c] font-bold text-sm sm:text-base py-1 px-4 rounded inline-block max-w-full">
               {bodyTitle}
             </div>
@@ -310,10 +315,10 @@ const ReplicaDocumentBody: React.FC<ReplicaDocumentBodyProps> = ({
             </div>
           </div>
 
-          {/* Row 8: 11. मासिक योगदान & 12. पद्धत */}
+          {/* Row 8: 11. निधी नियोजन व योगदान & 12. पद्धत */}
           <div className={rowPairClass}>
             <div className="flex min-w-0">
-              <div className={labelColClass}>11. मासिक योगदान</div>
+              <div className={labelColClass}>11. निधी नियोजन</div>
               <div className="flex-1 min-w-0 px-3 py-2 flex items-center">
                 {application.monthlyContribution ? (
                   <strong className="font-mono text-[#9a3412] text-base">
@@ -386,7 +391,57 @@ const ReplicaDocumentBody: React.FC<ReplicaDocumentBodyProps> = ({
           </div>
         </div>
 
-        {/* Photo, Place/Date & Signature Strip */}
+        {/* भाग 4 अंतर्गत संघटनात्मक कार्य व कृती आराखडा */}
+        <div className="border border-[#7c2d12] divide-y divide-[#9a3412]/50 text-xs sm:text-sm">
+          <div className="bhagwa-texture-medium px-3 py-1.5 font-bold text-[#431407]">
+            भाग 4 अंतर्गत संघटनात्मक कार्य व कृती आराखडा
+          </div>
+          {organizationalQuestions.map((item, idx) => (
+            <div key={idx} className="bg-white">
+              <div className="bg-[#fff8ef] px-3 py-1.5 font-bold text-[#5c1d05] border-b border-[#7c2d12]/30 leading-snug">
+                {item.question}
+              </div>
+              <div
+                className={`px-3 py-2 text-[#29150b] whitespace-pre-wrap break-words font-medium ${item.minHeightClass}`}
+              >
+                {item.answer && item.answer.trim() ? item.answer.trim() : ''}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* 13. आदर्श आचारसंहिता व हमीपत्र (प्रश्न 1-4 नंतर) */}
+        <div className="border border-[#7c2d12] bg-[#fffaf4]">
+          <div className="bg-[#fff3e4] px-3 py-1.5 font-bold text-[#5c1d05] border-b border-[#7c2d12]/60 text-sm flex flex-wrap items-center justify-between gap-2">
+            <span>13. आदर्श आचारसंहिता व हमीपत्र</span>
+            <strong className="text-[#9a3412] text-xs sm:text-sm">[✓] हमीपत्र व प्रतिज्ञापत्र मान्य आहे.</strong>
+          </div>
+          <div className="px-3 py-2 text-xs leading-snug space-y-1 text-[#29150b]">
+            <p className="font-bold text-[#5c1d05]">
+              या प्रतिज्ञापत्राद्वारे सत्य व गांभीर्यपूर्वक प्रतिज्ञा करतो/करते की:
+            </p>
+            <p>
+              <strong>1. विचारधारेवर पूर्ण निष्ठा:</strong> माझा मराठा सेवा संघाच्या मूलभूत विचारधारेवर, संविधानावर आणि ध्येयधोरणांवर पूर्ण विश्वास आणि अढळ निष्ठा आहे. राष्ट्रमाता जिजाऊ, छत्रपती शिवाजी महाराज, छत्रपती संभाजी महाराज, महात्मा जोतीराव फुले, राजर्षी छत्रपती शाहू महाराज, डॉ. बाबासाहेब आंबेडकर आणि इतर सर्व बहुजन महापुरुषांच्या पुरोगामी व विज्ञाननिष्ठ विचारांचा वारसा पुढे नेण्यासाठी मी कटिबद्ध राहीन.
+            </p>
+            <p>
+              <strong>2. आदर्श आचारसंहितेचे पालन:</strong> संघटनेने ठरवून दिलेल्या मराठा सेवा संघाच्या आदर्श आचारसंहितेचे पालन करणे माझ्यावर पूर्णपणे बंधनकारक राहील. संघटनेची प्रतिमा मलिन होईल असे कोणतेही वर्तन माझ्याकडून घडणार नाही.
+            </p>
+            <p>
+              <strong>3. पदाचा कालावधी:</strong> राज्य किंवा संबंधित कार्यकारिणीतील माझ्या पदाचा कालावधी 3 वर्षांचा राहील, ही अट मला पूर्णपणे मान्य आहे.
+            </p>
+            <p>
+              <strong>4. शिस्तभंगाची कारवाई व पदमुक्तीचे अधिकार:</strong> आदर्श आचारसंहितेचे अथवा संघटनेच्या नियमांचे पालन न केल्यास, मला पदावरून पदमुक्त करण्याचे सर्व अधिकार वरिष्ठ कार्यकारिणीला व केंद्रीय कार्यालयाला असतील, यास माझी पूर्ण संमती असून त्यावर माझा कोणताही आक्षेप राहणार नाही.
+            </p>
+            <p>
+              <strong>5. निःस्वार्थ संघटन कार्य:</strong> कोणत्याही वैयक्तिक स्वार्थाशिवाय, समाजप्रबोधन आणि संघटना बळकटीकरणासाठी मी प्रामाणिकपणे कार्य करेन.
+            </p>
+            <p className="font-bold text-[#5c1d05]">
+              वरील सर्व अटी, नियम व मजकूर मला पूर्णपणे मान्य असून, मी स्वखुशीने व कोणत्याही दबावाशिवाय हे प्रतिज्ञापत्र लिहून देत आहे.
+            </p>
+          </div>
+        </div>
+
+        {/* Photo, Place/Date & Signature Strip (आदर्श आचारसंहिता व हमीपत्राच्या खाली) */}
         <div className={photoSignRowClass}>
           <div className="flex items-end gap-4">
             <div className="w-22 h-26 sm:w-24 sm:h-28 border-2 border-[#7c2d12] bg-[#fff8f0] flex items-center justify-center overflow-hidden flex-shrink-0 shadow-xs">
@@ -427,56 +482,6 @@ const ReplicaDocumentBody: React.FC<ReplicaDocumentBodyProps> = ({
             <span className="text-sm font-bold text-[#5c1d05] mt-1.5 block">
               अर्जदाराची स्वाक्षरी ({application.fullName || 'अर्जदार'})
             </span>
-          </div>
-        </div>
-
-        {/* भाग ४ अंतर्गत संघटनात्मक कार्य व कृती आराखडा (फोटो व सही खाली आणि हमीपत्रापूर्वी) */}
-        <div className="border border-[#7c2d12] divide-y divide-[#9a3412]/50 text-xs sm:text-sm">
-          <div className="bhagwa-texture-medium px-3 py-1.5 font-bold text-[#431407]">
-            भाग ४ अंतर्गत संघटनात्मक कार्य व कृती आराखडा
-          </div>
-          {organizationalQuestions.map((item, idx) => (
-            <div key={idx} className="bg-white">
-              <div className="bg-[#fff8ef] px-3 py-1.5 font-bold text-[#5c1d05] border-b border-[#7c2d12]/30 leading-snug">
-                {item.question}
-              </div>
-              <div
-                className={`px-3 py-2 text-[#29150b] whitespace-pre-wrap break-words font-medium ${item.minHeightClass}`}
-              >
-                {item.answer && item.answer.trim() ? item.answer.trim() : ''}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* 13. आदर्श आचारसंहिता व हमीपत्र (प्रश्न १-४ नंतर) */}
-        <div className="border border-[#7c2d12] bg-[#fffaf4]">
-          <div className="bg-[#fff3e4] px-3 py-1.5 font-bold text-[#5c1d05] border-b border-[#7c2d12]/60 text-sm flex flex-wrap items-center justify-between gap-2">
-            <span>13. आदर्श आचारसंहिता व हमीपत्र</span>
-            <strong className="text-[#9a3412] text-xs sm:text-sm">[✓] हमीपत्र व प्रतिज्ञापत्र मान्य आहे.</strong>
-          </div>
-          <div className="px-3 py-2 text-xs leading-snug space-y-1 text-[#29150b]">
-            <p className="font-bold text-[#5c1d05]">
-              या प्रतिज्ञापत्राद्वारे सत्य व गांभीर्यपूर्वक प्रतिज्ञा करतो/करते की:
-            </p>
-            <p>
-              <strong>१. विचारधारेवर पूर्ण निष्ठा:</strong> माझा मराठा सेवा संघाच्या मूलभूत विचारधारेवर, संविधानावर आणि ध्येयधोरणांवर पूर्ण विश्वास आणि अढळ निष्ठा आहे. राष्ट्रमाता जिजाऊ, छत्रपती शिवाजी महाराज, छत्रपती संभाजी महाराज, महात्मा जोतीराव फुले, राजर्षी छत्रपती शाहू महाराज, डॉ. बाबासाहेब आंबेडकर आणि इतर सर्व बहुजन महापुरुषांच्या पुरोगामी व विज्ञाननिष्ठ विचारांचा वारसा पुढे नेण्यासाठी मी कटिबद्ध राहीन.
-            </p>
-            <p>
-              <strong>२. आदर्श आचारसंहितेचे पालन:</strong> संघटनेने ठरवून दिलेल्या मराठा सेवा संघाच्या आदर्श आचारसंहितेचे पालन करणे माझ्यावर पूर्णपणे बंधनकारक राहील. संघटनेची प्रतिमा मलिन होईल असे कोणतेही वर्तन माझ्याकडून घडणार नाही.
-            </p>
-            <p>
-              <strong>३. पदाचा कालावधी:</strong> राज्य किंवा संबंधित कार्यकारिणीतील माझ्या पदाचा कालावधी ३ वर्षांचा राहील, ही अट मला पूर्णपणे मान्य आहे.
-            </p>
-            <p>
-              <strong>४. शिस्तभंगाची कारवाई व पदमुक्तीचे अधिकार:</strong> आदर्श आचारसंहितेचे अथवा संघटनेच्या नियमांचे पालन न केल्यास, मला पदावरून पदमुक्त करण्याचे सर्व अधिकार वरिष्ठ कार्यकारिणीला व केंद्रीय कार्यालयाला असतील, यास माझी पूर्ण संमती असून त्यावर माझा कोणताही आक्षेप राहणार नाही.
-            </p>
-            <p>
-              <strong>५. निःस्वार्थ संघटन कार्य:</strong> कोणत्याही वैयक्तिक स्वार्थाशिवाय, समाजप्रबोधन आणि संघटना बळकटीकरणासाठी मी प्रामाणिकपणे कार्य करेन.
-            </p>
-            <p className="font-bold text-[#5c1d05]">
-              वरील सर्व अटी, नियम व मजकूर मला पूर्णपणे मान्य असून, मी स्वखुशीने व कोणत्याही दबावाशिवाय हे प्रतिज्ञापत्र लिहून देत आहे.
-            </p>
           </div>
         </div>
       </div>

@@ -171,6 +171,9 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
         {/* Form Header Title */}
         <div className="bhagwa-texture-deep text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-[#9a3412]">
           <div>
+            <div className="inline-block bg-white/15 border border-white/30 px-2.5 py-0.5 rounded text-xs sm:text-sm font-extrabold tracking-wide text-[#fff7ed] mb-1">
+              कार्यकारिणी निवड प्रक्रिया 2027 - 2030
+            </div>
             <h2 className="text-xl sm:text-2xl font-extrabold font-noto tracking-tight text-white drop-shadow-xs">
               इच्छुक पदाधिकारी माहिती संकलन नमुना अर्ज
             </h2>
@@ -737,13 +740,13 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
             <div className="flex items-center gap-2 pb-2.5 border-b border-[#e5ab75]">
               <CreditCard className="w-5 h-5 text-[#c2410c]" />
               <h3 className="text-base sm:text-lg font-bold text-[#5c1d05] font-noto">
-                11. मासिक योगदान
+                11. संघटन संचलन निधी नियोजन व आर्थिक योगदान
               </h3>
             </div>
 
             <div className="space-y-3">
               <label className="block text-sm sm:text-base font-bold text-[#29150b]">
-                कार्यकारिणीवर निवड झाल्यानंतर मराठा सेवा संघाच्या कार्याला आर्थिक बळकटी देण्यासाठी दरमहा नियमित आर्थिक योगदान देण्याचा पर्याय निवडावा.
+                आपली जिल्हा / विभागीय / राज्य कार्यकारिणीवर निवड झाल्यानंतर संघटन संचलनासाठी आवश्यक निधी उभा करण्यासाठी आपले नियोजन:
               </label>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
@@ -868,37 +871,13 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
           </section>
 
           {/* ============================================================== */}
-          {/* भाग 7: फोटो व स्वाक्षरी */}
-          {/* ============================================================== */}
-          <section className="space-y-4">
-            <div className="flex items-center gap-2 pb-2 border-b-2 border-[#edc69f]">
-              <FileText className="w-5 h-5 text-[#c2410c]" />
-              <h3 className="text-base sm:text-lg font-bold text-[#5c1d05] font-noto">
-                भाग 7: फोटो व स्वाक्षरी
-              </h3>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <PhotoUpload
-                photoUrl={formData.photoUrl}
-                onChange={(url) => handleInputChange('photoUrl', url)}
-              />
-
-              <SignaturePad
-                signatureUrl={formData.signatureUrl}
-                onChange={(url) => handleInputChange('signatureUrl', url)}
-              />
-            </div>
-          </section>
-
-          {/* ============================================================== */}
-          {/* भाग ४ अंतर्गत संघटनात्मक कार्य व कृती आराखडा (फोटो व सही खाली, हमीपत्रापूर्वी) */}
+          {/* भाग 7: संघटनात्मक कार्य व कृती आराखडा (4 प्रश्न) */}
           {/* ============================================================== */}
           <section className="space-y-4 bhagwa-texture-soft border border-[#e9bd92] rounded-xl p-4 sm:p-5">
             <div className="flex items-center gap-2 pb-2 border-b-2 border-[#edc69f]">
               <ClipboardList className="w-5 h-5 text-[#c2410c] flex-shrink-0" />
               <h3 className="text-base sm:text-lg font-bold text-[#5c1d05] font-noto">
-                भाग ४ अंतर्गत संघटनात्मक कार्य व कृती आराखडा
+                भाग 4 अंतर्गत संघटनात्मक कार्य व कृती आराखडा
               </h3>
             </div>
 
@@ -908,7 +887,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
                   htmlFor="field-previousPosts"
                   className="block text-sm sm:text-base font-bold text-[#29150b]"
                 >
-                  १. मराठा सेवा संघात यापूर्वी भूषवलेली पदे
+                  1. मराठा सेवा संघात यापूर्वी भूषवलेली पदे
                 </label>
                 <textarea
                   id="field-previousPosts"
@@ -926,7 +905,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
                   htmlFor="field-currentWorkInitiatives"
                   className="block text-sm sm:text-base font-bold text-[#29150b] leading-snug"
                 >
-                  २. सध्याच्या पदावर काम करताना संघटना बांधणी, संघटना विस्तार आणि मराठा सेवा संघाचे परिवर्तनवादी विचार रूजविण्यासाठी केलेले प्रयत्न आणि राबविलेले उपक्रम. (जयंती, पुण्यतिथी, गुणवंतांचे सत्कार इत्यादी नेहमीचे कार्यक्रम वगळता)
+                  2. सध्याच्या पदावर काम करताना संघटना बांधणी, संघटना विस्तार आणि मराठा सेवा संघाचे परिवर्तनवादी विचार रूजविण्यासाठी केलेले प्रयत्न आणि राबविलेले उपक्रम. (जयंती, पुण्यतिथी, गुणवंतांचे सत्कार इत्यादी नेहमीचे कार्यक्रम वगळता)
                 </label>
                 <textarea
                   id="field-currentWorkInitiatives"
@@ -944,7 +923,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
                   htmlFor="field-futureActionPlan"
                   className="block text-sm sm:text-base font-bold text-[#29150b] leading-snug"
                 >
-                  ३. नवीन पद स्वीकारल्यानंतर संघटना बांधणी, संघटना विस्तार आणि मराठा सेवा संघाचे परिवर्तनवादी विचार रूजविण्यासाठी करणार असलेल्या प्रयत्न आणि राबविणार असलेले उपक्रम याबाबतचा कालबद्ध कृती आराखडा.
+                  3. नवीन पद स्वीकारल्यानंतर संघटना बांधणी, संघटना विस्तार आणि मराठा सेवा संघाचे परिवर्तनवादी विचार रूजविण्यासाठी करणार असलेल्या प्रयत्न आणि राबविणार असलेले उपक्रम याबाबतचा कालबद्ध कृती आराखडा.
                 </label>
                 <textarea
                   id="field-futureActionPlan"
@@ -962,7 +941,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
                   htmlFor="field-fundraisingPlan"
                   className="block text-sm sm:text-base font-bold text-[#29150b]"
                 >
-                  ४. संघटनेच्या कामासाठी निधी उभारण्याचा कृती कार्यक्रम.
+                  4. संघटनेच्या कामासाठी निधी उभारण्याचा कृती कार्यक्रम.
                 </label>
                 <textarea
                   id="field-fundraisingPlan"
@@ -978,7 +957,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
           </section>
 
           {/* ============================================================== */}
-          {/* भाग 8: आदर्श आचारसंहिता, ठिकाण/दिनांक व हमीपत्र */}
+          {/* 13. आदर्श आचारसंहिता, ठिकाण/दिनांक व हमीपत्र */}
           {/* ============================================================== */}
           <section id="field-agreedToTerms" className="bhagwa-texture-soft border border-[#e9bd92] rounded-xl p-4 sm:p-5 space-y-3.5">
             <h3 className="text-base sm:text-lg font-bold text-[#5c1d05] font-noto">
@@ -989,19 +968,19 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
                 या प्रतिज्ञापत्राद्वारे सत्य व गांभीर्यपूर्वक प्रतिज्ञा करतो/करते की:
               </p>
               <p>
-                <strong>१. विचारधारेवर पूर्ण निष्ठा:</strong> माझा मराठा सेवा संघाच्या मूलभूत विचारधारेवर, संविधानावर आणि ध्येयधोरणांवर पूर्ण विश्वास आणि अढळ निष्ठा आहे. राष्ट्रमाता जिजाऊ, छत्रपती शिवाजी महाराज, छत्रपती संभाजी महाराज, महात्मा जोतीराव फुले, राजर्षी छत्रपती शाहू महाराज, डॉ. बाबासाहेब आंबेडकर आणि इतर सर्व बहुजन महापुरुषांच्या पुरोगामी व विज्ञाननिष्ठ विचारांचा वारसा पुढे नेण्यासाठी मी कटिबद्ध राहीन.
+                <strong>1. विचारधारेवर पूर्ण निष्ठा:</strong> माझा मराठा सेवा संघाच्या मूलभूत विचारधारेवर, संविधानावर आणि ध्येयधोरणांवर पूर्ण विश्वास आणि अढळ निष्ठा आहे. राष्ट्रमाता जिजाऊ, छत्रपती शिवाजी महाराज, छत्रपती संभाजी महाराज, महात्मा जोतीराव फुले, राजर्षी छत्रपती शाहू महाराज, डॉ. बाबासाहेब आंबेडकर आणि इतर सर्व बहुजन महापुरुषांच्या पुरोगामी व विज्ञाननिष्ठ विचारांचा वारसा पुढे नेण्यासाठी मी कटिबद्ध राहीन.
               </p>
               <p>
-                <strong>२. आदर्श आचारसंहितेचे पालन:</strong> संघटनेने ठरवून दिलेल्या मराठा सेवा संघाच्या आदर्श आचारसंहितेचे पालन करणे माझ्यावर पूर्णपणे बंधनकारक राहील. संघटनेची प्रतिमा मलिन होईल असे कोणतेही वर्तन माझ्याकडून घडणार नाही.
+                <strong>2. आदर्श आचारसंहितेचे पालन:</strong> संघटनेने ठरवून दिलेल्या मराठा सेवा संघाच्या आदर्श आचारसंहितेचे पालन करणे माझ्यावर पूर्णपणे बंधनकारक राहील. संघटनेची प्रतिमा मलिन होईल असे कोणतेही वर्तन माझ्याकडून घडणार नाही.
               </p>
               <p>
-                <strong>३. पदाचा कालावधी:</strong> राज्य किंवा संबंधित कार्यकारिणीतील माझ्या पदाचा कालावधी ३ वर्षांचा राहील, ही अट मला पूर्णपणे मान्य आहे.
+                <strong>3. पदाचा कालावधी:</strong> राज्य किंवा संबंधित कार्यकारिणीतील माझ्या पदाचा कालावधी 3 वर्षांचा राहील, ही अट मला पूर्णपणे मान्य आहे.
               </p>
               <p>
-                <strong>४. शिस्तभंगाची कारवाई व पदमुक्तीचे अधिकार:</strong> आदर्श आचारसंहितेचे अथवा संघटनेच्या नियमांचे पालन न केल्यास, मला पदावरून पदमुक्त करण्याचे सर्व अधिकार वरिष्ठ कार्यकारिणीला व केंद्रीय कार्यालयाला असतील, यास माझी पूर्ण संमती असून त्यावर माझा कोणताही आक्षेप राहणार नाही.
+                <strong>4. शिस्तभंगाची कारवाई व पदमुक्तीचे अधिकार:</strong> आदर्श आचारसंहितेचे अथवा संघटनेच्या नियमांचे पालन न केल्यास, मला पदावरून पदमुक्त करण्याचे सर्व अधिकार वरिष्ठ कार्यकारिणीला व केंद्रीय कार्यालयाला असतील, यास माझी पूर्ण संमती असून त्यावर माझा कोणताही आक्षेप राहणार नाही.
               </p>
               <p>
-                <strong>५. निःस्वार्थ संघटन कार्य:</strong> कोणत्याही वैयक्तिक स्वार्थाशिवाय, समाजप्रबोधन आणि संघटना बळकटीकरणासाठी मी प्रामाणिकपणे कार्य करेन.
+                <strong>5. निःस्वार्थ संघटन कार्य:</strong> कोणत्याही वैयक्तिक स्वार्थाशिवाय, समाजप्रबोधन आणि संघटना बळकटीकरणासाठी मी प्रामाणिकपणे कार्य करेन.
               </p>
               <p className="font-bold text-[#5c1d05] pt-1">
                 वरील सर्व अटी, नियम व मजकूर मला पूर्णपणे मान्य असून, मी स्वखुशीने व कोणत्याही दबावाशिवाय हे प्रतिज्ञापत्र लिहून देत आहे.
@@ -1051,6 +1030,30 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
                 <AlertCircle className="w-4 h-4" /> {errors.agreedToTerms}
               </p>
             )}
+          </section>
+
+          {/* ============================================================== */}
+          {/* फोटो व स्वाक्षरी (आदर्श आचारसंहिता व हमीपत्राच्या खाली) */}
+          {/* ============================================================== */}
+          <section className="space-y-4">
+            <div className="flex items-center gap-2 pb-2 border-b-2 border-[#edc69f]">
+              <FileText className="w-5 h-5 text-[#c2410c]" />
+              <h3 className="text-base sm:text-lg font-bold text-[#5c1d05] font-noto">
+                फोटो व स्वाक्षरी
+              </h3>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <PhotoUpload
+                photoUrl={formData.photoUrl}
+                onChange={(url) => handleInputChange('photoUrl', url)}
+              />
+
+              <SignaturePad
+                signatureUrl={formData.signatureUrl}
+                onChange={(url) => handleInputChange('signatureUrl', url)}
+              />
+            </div>
           </section>
 
           {/* सबमिट बटन */}
