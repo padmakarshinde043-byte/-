@@ -315,27 +315,15 @@ const ReplicaDocumentBody: React.FC<ReplicaDocumentBodyProps> = ({
             </div>
           </div>
 
-          {/* Row 8: 11. निधी नियोजन व योगदान & 12. पद्धत */}
-          <div className={rowPairClass}>
-            <div className="flex min-w-0">
-              <div className={labelColClass}>11. निधी नियोजन</div>
-              <div className="flex-1 min-w-0 px-3 py-2 flex items-center">
-                {application.monthlyContribution ? (
-                  <strong className="font-mono text-[#9a3412] text-base">
-                    रु. {application.monthlyContribution}/-
-                  </strong>
-                ) : (
-                  <span className="text-[#8c5a3c] italic">ऐच्छिक</span>
-                )}
-              </div>
-            </div>
-            <div className="flex min-w-0">
-              <div className={halfLabelClass}>12. जमा पद्धत</div>
-              <div className="flex-1 min-w-0 px-3 py-2 flex items-center">
-                <strong className="text-[#5c1d05] bg-[#ffedd5] px-2.5 py-0.5 rounded border border-[#df9c5c]">
-                  {application.paymentFrequency || 'सहामाही'}
-                </strong>
-              </div>
+          {/* Row 8: 11. निधी नियोजन */}
+          <div className="flex">
+            <div className={labelColClass}>11. निधी नियोजन</div>
+            <div className="flex-1 min-w-0 px-3 py-2 text-[#29150b] whitespace-pre-wrap break-words font-medium flex items-center">
+              {application.fundingPlan && application.fundingPlan.trim()
+                ? application.fundingPlan.trim()
+                : application.monthlyContribution
+                ? `रु. ${application.monthlyContribution}/-`
+                : '-'}
             </div>
           </div>
         </div>
@@ -410,10 +398,10 @@ const ReplicaDocumentBody: React.FC<ReplicaDocumentBodyProps> = ({
           ))}
         </div>
 
-        {/* 13. आदर्श आचारसंहिता व हमीपत्र (प्रश्न 1-4 नंतर) */}
+        {/* 12. आदर्श आचारसंहिता व हमीपत्र (प्रश्न 1-4 नंतर) */}
         <div className="border border-[#7c2d12] bg-[#fffaf4]">
           <div className="bg-[#fff3e4] px-3 py-1.5 font-bold text-[#5c1d05] border-b border-[#7c2d12]/60 text-sm flex flex-wrap items-center justify-between gap-2">
-            <span>13. आदर्श आचारसंहिता व हमीपत्र</span>
+            <span>12. आदर्श आचारसंहिता व हमीपत्र</span>
             <strong className="text-[#9a3412] text-xs sm:text-sm">[✓] हमीपत्र व प्रतिज्ञापत्र मान्य आहे.</strong>
           </div>
           <div className="px-3 py-2 text-xs leading-snug space-y-1 text-[#29150b]">

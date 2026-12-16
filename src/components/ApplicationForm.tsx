@@ -4,12 +4,10 @@ import {
   Gender,
   OccupationType,
   TargetLevel,
-  PaymentFrequency,
 } from '../types/index';
 import {
   EXECUTIVE_BODIES,
   OFFICIAL_POSTS,
-  CONTRIBUTION_OPTIONS,
   MARATHA_SEVA_SANGH_WINGS,
   MAHARASHTRA_DISTRICTS,
   MAHARASHTRA_DIVISIONS,
@@ -69,9 +67,7 @@ const initialFormData: ApplicationFormData = {
   politicalParty: '',
   politicalDesignation: '',
 
-  monthlyContribution: null,
-  customContribution: undefined,
-  paymentFrequency: 'सहामाही',
+  fundingPlan: '',
 
   familyMembers: [],
   photoUrl: '',
@@ -101,7 +97,6 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isCustomContribution, setIsCustomContribution] = useState(false);
 
   useEffect(() => {
     try {
@@ -734,129 +729,32 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
           </section>
 
           {/* ============================================================== */}
-          {/* भाग 5: 11. मासिक योगदान */}
+          {/* भाग 5: 11. संघटन संचलन निधी नियोजन */}
           {/* ============================================================== */}
           <section className="bg-[#fff7ec] border border-[#e9bd92] rounded-xl p-4 sm:p-5 space-y-4">
             <div className="flex items-center gap-2 pb-2.5 border-b border-[#e5ab75]">
               <CreditCard className="w-5 h-5 text-[#c2410c]" />
               <h3 className="text-base sm:text-lg font-bold text-[#5c1d05] font-noto">
-                11. संघटन संचलन निधी नियोजन व आर्थिक योगदान
+                11. संघटन संचलन निधी नियोजन
               </h3>
             </div>
 
-            <div className="space-y-3">
-              <label className="block text-sm sm:text-base font-bold text-[#29150b]">
+            <div className="space-y-2">
+              <label
+                htmlFor="field-fundingPlan"
+                className="block text-sm sm:text-base font-bold text-[#29150b] leading-snug"
+              >
                 आपली जिल्हा / विभागीय / राज्य कार्यकारिणीवर निवड झाल्यानंतर संघटन संचलनासाठी आवश्यक निधी उभा करण्यासाठी आपले नियोजन:
               </label>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
-                {CONTRIBUTION_OPTIONS.map((opt) => (
-                  <label
-                    key={opt.amount}
-                    className={`flex items-center gap-2 px-3 py-2.5 rounded-lg border text-sm sm:text-base cursor-pointer transition-all ${
-                      formData.monthlyContribution === opt.amount && !isCustomContribution
-                        ? 'bhagwa-texture-medium text-[#431407] border-[#c2410c] ring-1 ring-[#ea580c] font-bold shadow-2xs'
-                        : 'bg-white text-[#29150b] border-[#e7b587] hover:bg-[#fff7ed] font-semibold'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="monthlyContribution"
-                      checked={formData.monthlyContribution === opt.amount && !isCustomContribution}
-                      onChange={() => {
-                        setIsCustomContribution(false);
-                        handleInputChange('monthlyContribution', opt.amount);
-                      }}
-                      className="w-4 h-4 accent-[#c2410c] flex-shrink-0"
-                    />
-                    <span>{opt.label}</span>
-                  </label>
-                ))}
-
-                <label
-                  className={`flex items-center gap-2 px-3 py-2.5 rounded-lg border text-sm sm:text-base cursor-pointer transition-all ${
-                    isCustomContribution
-                      ? 'bhagwa-texture-medium text-[#431407] border-[#c2410c] ring-1 ring-[#ea580c] font-bold shadow-2xs'
-                      : 'bg-white text-[#29150b] border-[#e7b587] hover:bg-[#fff7ed] font-semibold'
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="monthlyContribution"
-                    checked={isCustomContribution}
-                    onChange={() => {
-                      setIsCustomContribution(true);
-                      handleInputChange('monthlyContribution', 6000);
-                    }}
-                    className="w-4 h-4 accent-[#c2410c] flex-shrink-0"
-                  />
-                  <span>इतर रक्कम</span>
-                </label>
-
-                <label
-                  className={`flex items-center gap-2 px-3 py-2.5 rounded-lg border text-sm sm:text-base cursor-pointer transition-all col-span-2 sm:col-span-2 ${
-                    formData.monthlyContribution === null
-                      ? 'bhagwa-texture-medium text-[#431407] border-[#c2410c] ring-1 ring-[#ea580c] font-bold shadow-2xs'
-                      : 'bg-white text-[#431407] border-[#e7b587] hover:bg-[#fff7ed] font-semibold'
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="monthlyContribution"
-                    checked={formData.monthlyContribution === null}
-                    onChange={() => {
-                      setIsCustomContribution(false);
-                      handleInputChange('monthlyContribution', null);
-                    }}
-                    className="w-4 h-4 accent-[#c2410c] flex-shrink-0"
-                  />
-                  <span>ऐच्छिक / नंतर ठरवीन</span>
-                </label>
-              </div>
-
-              {isCustomContribution && (
-                <div className="pt-1.5 flex items-center gap-3">
-                  <span className="text-sm font-bold text-[#29150b]">ऐच्छिक रक्कम रु.:</span>
-                  <input
-                    type="number"
-                    min={500}
-                    step={500}
-                    value={formData.monthlyContribution || ''}
-                    onChange={(e) => handleInputChange('monthlyContribution', Number(e.target.value) || null)}
-                    placeholder="उदा. 7000"
-                    className="w-44 px-3.5 py-2 rounded-lg border border-[#df9c5c] bg-white text-sm sm:text-base font-bold font-mono focus:outline-none focus:border-[#c2410c]"
-                  />
-                </div>
-              )}
-            </div>
-
-            {/* 12. योगदान जमा करण्याची पद्धत */}
-            <div className="space-y-2.5 pt-3 border-t border-[#e5ab75]">
-              <label className="block text-sm sm:text-base font-bold text-[#29150b]">
-                12. आर्थिक योगदान जमा करण्याची पद्धती:
-              </label>
-
-              <div className="flex flex-wrap gap-3">
-                {(['सहामाही', 'वार्षिक'] as PaymentFrequency[]).map((freq) => (
-                  <label
-                    key={freq}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg border text-sm sm:text-base cursor-pointer font-bold transition-all ${
-                      formData.paymentFrequency === freq
-                        ? 'bhagwa-texture-medium text-[#431407] border-[#c2410c] ring-1 ring-[#ea580c]'
-                        : 'bg-white text-[#29150b] border-[#e7b587] hover:bg-[#fff7ed]'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="paymentFrequency"
-                      checked={formData.paymentFrequency === freq}
-                      onChange={() => handleInputChange('paymentFrequency', freq)}
-                      className="w-4 h-4 accent-[#c2410c]"
-                    />
-                    <span>{freq}</span>
-                  </label>
-                ))}
-              </div>
+              <textarea
+                id="field-fundingPlan"
+                rows={3}
+                maxLength={2000}
+                value={formData.fundingPlan || ''}
+                onChange={(e) => handleInputChange('fundingPlan', e.target.value)}
+                placeholder="संघटन संचलनासाठी आवश्यक निधी उभा करण्याबाबत आपले नियोजन येथे लिहा..."
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#e7b587] bg-white text-[#29150b] text-sm sm:text-base font-medium focus:outline-none focus:border-[#c2410c] resize-y"
+              />
             </div>
           </section>
 
@@ -957,11 +855,11 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
           </section>
 
           {/* ============================================================== */}
-          {/* 13. आदर्श आचारसंहिता, ठिकाण/दिनांक व हमीपत्र */}
+          {/* 12. आदर्श आचारसंहिता, ठिकाण/दिनांक व हमीपत्र */}
           {/* ============================================================== */}
           <section id="field-agreedToTerms" className="bhagwa-texture-soft border border-[#e9bd92] rounded-xl p-4 sm:p-5 space-y-3.5">
             <h3 className="text-base sm:text-lg font-bold text-[#5c1d05] font-noto">
-              13. आदर्श आचारसंहिता व हमीपत्र
+              12. आदर्श आचारसंहिता व हमीपत्र
             </h3>
             <div className="bg-white p-4 rounded-lg border border-[#e7b587] text-[#29150b] text-sm leading-relaxed space-y-2">
               <p className="font-bold text-[#5c1d05]">

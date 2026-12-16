@@ -168,8 +168,7 @@ export const APPLICATION_EXPORT_HEADERS: string[] = [
   'आजीवन सभासद क्र. व वर्ष',
   'राजकीय सक्रियता',
   'राजकीय पक्ष व पद',
-  'मासिक योगदान',
-  'योगदान पद्धत',
+  'संघटन संचलन निधी नियोजन',
   'कौटुंबिक सदस्य संख्या',
   'कौटुंबिक माहिती तपशील',
   'हमीपत्र संमती',
@@ -232,8 +231,7 @@ export function applicationToExportRow(app: ApplicationFormData): (string | numb
     app.isLifeMember ? `${app.lifeMemberNo || '-'} / ${app.lifeMemberSince || '-'}` : '-',
     app.isPoliticalActive ? 'होय' : 'नाही',
     app.isPoliticalActive ? `${app.politicalParty || '-'} - ${app.politicalDesignation || '-'}` : '-',
-    app.monthlyContribution ? `रु. ${app.monthlyContribution}/-` : 'ऐच्छिक',
-    app.paymentFrequency || 'सहामाही',
+    app.fundingPlan?.trim() || (app.monthlyContribution ? `रु. ${app.monthlyContribution}/-` : '-'),
     (app.familyMembers || []).length,
     familyDetails || '-',
     app.agreedToTerms ? 'मान्य' : 'नाही',
@@ -329,9 +327,9 @@ export function buildWhatsAppShareUrl(
       ? ` (${app.targetWing})`
       : '';
 
-  const contributionText = app.monthlyContribution
-    ? `रु. ${app.monthlyContribution}/- (${app.paymentFrequency || 'सहामाही'})`
-    : 'ऐच्छिक';
+  const fundingPlanText =
+    app.fundingPlan?.trim() ||
+    (app.monthlyContribution ? `रु. ${app.monthlyContribution}/-` : '-');
 
   const message = `*जय जिजाऊ ! जय शिवराय !!*
 *मराठा सेवा संघ - इच्छुक पदाधिकारी अर्ज 2026*
@@ -348,7 +346,7 @@ export function buildWhatsAppShareUrl(
 • कार्यकारिणी: ${app.targetLevel}${bodySub}
 • इच्छुक पद: ${app.targetPost}
 
-*मासिक योगदान:* ${contributionText}
+*निधी नियोजन:* ${fundingPlanText}
 *आजीवन सभासद:* ${app.isLifeMember ? 'होय' : 'नाही'}
 
 _मराठा सेवा संघाच्या आचार संहितेचे पालन करण्यास मी वचनबद्ध आहे._
@@ -373,9 +371,9 @@ export function buildEmailShareUrl(
       ? ` (${app.targetWing})`
       : '';
 
-  const contributionText = app.monthlyContribution
-    ? `रु. ${app.monthlyContribution}/- (${app.paymentFrequency || 'सहामाही'})`
-    : 'ऐच्छिक';
+  const fundingPlanText =
+    app.fundingPlan?.trim() ||
+    (app.monthlyContribution ? `रु. ${app.monthlyContribution}/-` : '-');
 
   const body = `जय जिजाऊ ! जय शिवराय !!
 
@@ -400,7 +398,7 @@ export function buildEmailShareUrl(
 इच्छुक पद: ${app.targetPost}
 आजीवन सभासद: ${app.isLifeMember ? 'होय (क्र. ' + (app.lifeMemberNo || '-') + ')' : 'नाही'}
 
-मासिक आर्थिक योगदान: ${contributionText}
+संघटन संचलन निधी नियोजन: ${fundingPlanText}
 कौटुंबिक सदस्य संख्या: ${(app.familyMembers || []).length}
 यापूर्वी भूषवलेली पदे: ${app.previousPosts || '-'}
 सध्याचे उपक्रम व प्रयत्न: ${app.currentWorkInitiatives || '-'}

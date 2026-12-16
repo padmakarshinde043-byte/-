@@ -80,12 +80,14 @@ export const SuccessReceiptModal: React.FC<SuccessReceiptModalProps> = ({
             <span className="text-[#29150b] font-semibold">{application.district}</span>
           </div>
 
-          <div className="flex items-center justify-between">
-            <span className="text-[#5c1d05]">मासिक योगदान संकल्प:</span>
-            <span className="font-bold text-[#29150b]">
-              {application.monthlyContribution
-                ? `रु. ${application.monthlyContribution}/- - ${application.paymentFrequency || 'सहामाही'}`
-                : 'ऐच्छिक'}
+          <div className="flex items-start justify-between gap-3">
+            <span className="text-[#5c1d05] flex-shrink-0">निधी नियोजन:</span>
+            <span className="font-semibold text-[#29150b] text-right break-words">
+              {application.fundingPlan && application.fundingPlan.trim()
+                ? application.fundingPlan.trim()
+                : application.monthlyContribution
+                ? `रु. ${application.monthlyContribution}/-`
+                : '-'}
             </span>
           </div>
         </div>

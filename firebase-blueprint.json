@@ -136,6 +136,10 @@
           "enum": ["सहामाही", "वार्षिक"],
           "maxLength": 30
         },
+        "fundingPlan": {
+          "type": "string",
+          "maxLength": 2000
+        },
         "familyMembers": {
           "type": "array",
           "description": "Up to 15 family member objects"

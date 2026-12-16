@@ -84,11 +84,12 @@ export interface ApplicationFormData {
   politicalParty?: string;
   politicalDesignation?: string;
 
-  // 11. दरमहा किमान रक्कम रुपये (1, 2, 3, 4, 5 हजार रुपये - ऐच्छिक)
+  // 11. संघटन संचलन निधी नियोजन (टेक्स्ट बॉक्स)
+  fundingPlan?: string;
+
+  // मागील नोंदींसाठी पर्यायी फील्ड्स
   monthlyContribution?: number | null;
   customContribution?: number;
-
-  // 12. आर्थिक योगदान जमा करण्याची पद्धत
   paymentFrequency?: PaymentFrequency;
 
   // कौटुंबिक माहिती
@@ -104,7 +105,7 @@ export interface ApplicationFormData {
   futureActionPlan?: string;
   fundraisingPlan?: string;
 
-  // 13. हमीपत्र व आचारसंहिता
+  // 12. हमीपत्र व आचारसंहिता
   agreedToTerms: boolean;
   submissionDate: string;
   submissionPlace: string;

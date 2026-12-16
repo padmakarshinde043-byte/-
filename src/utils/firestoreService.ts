@@ -137,7 +137,7 @@ export async function submitApplicationToFirestore(
       !Number.isNaN(formData.monthlyContribution)
         ? Math.max(0, Math.min(1000000, formData.monthlyContribution))
         : null,
-    paymentFrequency: formData.paymentFrequency || 'सहामाही',
+    fundingPlan: trimToMax(formData.fundingPlan, 2000),
     familyMembers: sanitizedMembers,
     photoUrl: trimToMax(formData.photoUrl, 250000),
     signatureUrl: trimToMax(formData.signatureUrl, 250000),

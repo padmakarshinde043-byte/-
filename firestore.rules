@@ -65,7 +65,7 @@ service cloud.firestore {
           'occupationType', 'designationOrBusiness',
           'isLifeMember', 'lifeMemberSince', 'lifeMemberNo',
           'isPoliticalActive', 'politicalParty', 'politicalDesignation',
-          'monthlyContribution', 'paymentFrequency',
+          'monthlyContribution', 'paymentFrequency', 'fundingPlan',
           'familyMembers', 'photoUrl', 'signatureUrl',
           'previousPosts', 'currentWorkInitiatives', 'futureActionPlan', 'fundraisingPlan',
           'agreedToTerms', 'submissionDate', 'submissionPlace', 'createdAt'
@@ -103,7 +103,8 @@ service cloud.firestore {
         isOptionalString(data, 'politicalParty', 120) &&
         isOptionalString(data, 'politicalDesignation', 120) &&
         (!('monthlyContribution' in data) || data.monthlyContribution == null || (data.monthlyContribution is number && data.monthlyContribution >= 0 && data.monthlyContribution <= 1000000)) &&
-        (!('paymentFrequency' in data) || (data.paymentFrequency is string && data.paymentFrequency in ['सहामाही', 'वार्षिक'] && data.paymentFrequency.size() <= 30)) &&
+        (!('paymentFrequency' in data) || data.paymentFrequency == null || (data.paymentFrequency is string && data.paymentFrequency in ['सहामाही', 'वार्षिक'] && data.paymentFrequency.size() <= 30)) &&
+        isOptionalString(data, 'fundingPlan', 2000) &&
         isValidFamilyMembers(data.familyMembers) &&
         isOptionalString(data, 'photoUrl', 260000) &&
         isOptionalString(data, 'signatureUrl', 260000) &&

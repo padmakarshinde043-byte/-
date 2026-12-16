@@ -36,7 +36,6 @@ import {
   Phone,
   Mail,
   ArrowLeft,
-  IndianRupee,
   Building2,
   Share2,
   Check,
@@ -180,7 +179,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     const workbook = XLSX.utils.book_new();
     const mainWorksheet = XLSX.utils.aoa_to_sheet(sheetRows);
     mainWorksheet['!cols'] = APPLICATION_EXPORT_HEADERS.map((header, idx) => ({
-      wch: idx === 28 ? 48 : idx >= 31 ? 42 : Math.max(header.length + 6, 18),
+      wch: idx === 25 || idx === 27 ? 45 : idx >= 30 ? 42 : Math.max(header.length + 6, 18),
     }));
     XLSX.utils.book_append_sheet(workbook, mainWorksheet, 'अर्ज यादी');
 
@@ -535,13 +534,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   {summary.total}
                 </strong>
               </span>
-              <span className="inline-flex items-center gap-1 bhagwa-texture-soft border border-[#e9bd92] px-3 py-1 rounded-lg">
-                <IndianRupee className="w-4 h-4 text-[#c2410c]" />
-                मासिक संकल्प:{' '}
-                <strong className="font-mono text-[#5c1d05]">
-                  ₹{summary.totalMonthlyPledge.toLocaleString('en-IN')}
-                </strong>
-              </span>
             </div>
           </div>
 
@@ -726,7 +718,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <th className="p-3 whitespace-nowrap">मोबाईल व संपर्क</th>
                     <th className="p-3 whitespace-nowrap">जिल्हा व गाव</th>
                     <th className="p-3 whitespace-nowrap">कार्यकारिणी, कक्ष व पद</th>
-                    <th className="p-3 text-right whitespace-nowrap">मासिक संकल्प</th>
+                    <th className="p-3 whitespace-nowrap">निधी नियोजन</th>
                     <th className="p-3 text-center whitespace-nowrap">अर्ज पहा</th>
                   </tr>
                 </thead>
@@ -811,20 +803,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         </div>
                       </td>
 
-                      <td className="p-3 text-right whitespace-nowrap">
-                        {app.monthlyContribution ? (
-                          <>
-                            <div className="font-bold font-mono text-[#29150b]">
-                              ₹{app.monthlyContribution}/-
-                            </div>
-                            <div className="text-[11px] text-[#7c2d12]">
-                              {app.paymentFrequency || 'सहामाही'}
-                            </div>
-                          </>
-                        ) : (
-                          <div className="text-[#a1785a] text-xs italic">
-                            ऐच्छिक
+                      <td className="p-3 max-w-[220px]">
+                        {app.fundingPlan && app.fundingPlan.trim() ? (
+                          <div className="text-xs text-[#29150b] line-clamp-2 font-medium">
+                            {app.fundingPlan}
                           </div>
+                        ) : app.monthlyContribution ? (
+                          <div className="font-bold font-mono text-[#29150b]">
+                            ₹{app.monthlyContribution}/-
+                          </div>
+                        ) : (
+                          <div className="text-[#a1785a] text-xs italic">-</div>
                         )}
                       </td>
 
