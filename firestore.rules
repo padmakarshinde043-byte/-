@@ -139,7 +139,8 @@ service cloud.firestore {
       allow get: if false;
       allow list: if request.query.limit != null && request.query.limit <= 500;
       allow create: if isValidId(applicationId) && isValidApplication(incoming(), applicationId);
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if isValidId(applicationId) && isAdmin();
     }
 
     match /settings/{settingId} {

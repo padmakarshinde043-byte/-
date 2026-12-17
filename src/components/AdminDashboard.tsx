@@ -19,10 +19,14 @@ import {
   getAccessToken,
   createAndPopulateGoogleSheet,
   updateExistingGoogleSheet,
+  subscribeToFirebaseUser,
+  signInAdminWithGoogle,
+  isAllowedAdminEmail,
   SheetSyncResult,
 } from '../utils/googleSheets';
 import {
   fetchApplicationsFromFirestore,
+  deleteApplicationsFromFirestore,
   getStoredSheetConfig,
   saveStoredSheetConfig,
 } from '../utils/firestoreService';
@@ -45,6 +49,7 @@ import {
   Sheet,
   X,
   RefreshCw,
+  Trash2,
 } from 'lucide-react';
 
 interface AdminDashboardProps {
@@ -88,6 +93,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     'create' | 'update' | null
   >(null);
 
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [firebaseAdminUser, setFirebaseAdminUser] = useState<FirebaseUser | null>(null);
+  const [pendingDeleteIds, setPendingDeleteIds] = useState<string[] | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteErrorInModal, setDeleteErrorInModal] = useState('');
+  const [deleteMessage, setDeleteMessage] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
+
   const loadApplications = async (forceRefresh = false) => {
     if (forceRefresh) {
       setIsRefreshing(true);
@@ -124,8 +139,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       }
     );
 
+    const unsubFirebaseUser = subscribeToFirebaseUser((fbUser) => {
+      setFirebaseAdminUser(fbUser);
+    });
+
     return () => {
       unsubAuth();
+      unsubFirebaseUser();
     };
   }, []);
 
@@ -158,6 +178,92 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
     return true;
   });
+
+  const selectedIdSet = new Set(selectedIds);
+  const selectableFilteredIds = filteredApps
+    .map((app) => app.id)
+    .filter((id): id is string => Boolean(id));
+  const allFilteredSelected =
+    selectableFilteredIds.length > 0 &&
+    selectableFilteredIds.every((id) => selectedIdSet.has(id));
+
+  const toggleSelectOne = (id?: string) => {
+    if (!id) return;
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const toggleSelectAllFiltered = () => {
+    if (allFilteredSelected) {
+      const filteredSet = new Set(selectableFilteredIds);
+      setSelectedIds((prev) => prev.filter((id) => !filteredSet.has(id)));
+    } else {
+      setSelectedIds((prev) =>
+        Array.from(new Set([...prev, ...selectableFilteredIds]))
+      );
+    }
+  };
+
+  const isVerifiedAdminAuth = Boolean(
+    firebaseAdminUser &&
+      firebaseAdminUser.emailVerified &&
+      isAllowedAdminEmail(firebaseAdminUser.email)
+  );
+
+  const openDeleteModal = (ids: string[]) => {
+    const clean = Array.from(new Set(ids.filter(Boolean)));
+    if (clean.length === 0) return;
+    setDeleteErrorInModal('');
+    setPendingDeleteIds(clean);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!pendingDeleteIds || pendingDeleteIds.length === 0) return;
+    setIsDeleting(true);
+    setDeleteErrorInModal('');
+    setDeleteMessage(null);
+
+    try {
+      if (!isVerifiedAdminAuth) {
+        await signInAdminWithGoogle();
+      }
+
+      const deletedIds = await deleteApplicationsFromFirestore(pendingDeleteIds);
+      const deletedSet = new Set(deletedIds);
+
+      setApplications((prev) =>
+        prev.filter((app) => !app.id || !deletedSet.has(app.id))
+      );
+      setSelectedIds((prev) => prev.filter((id) => !deletedSet.has(id)));
+      if (selectedApp?.id && deletedSet.has(selectedApp.id)) {
+        setSelectedApp(null);
+      }
+
+      setPendingDeleteIds(null);
+      setDeleteMessage({
+        type: 'success',
+        text: `${deletedIds.length} अर्ज यशस्वीरित्या डिलीट केले आहेत.`,
+      });
+    } catch (err: any) {
+      const rawMsg = err?.message || '';
+      let friendlyMsg = 'अर्ज डिलीट करताना अडचण आली. कृपया पुन्हा प्रयत्न करा.';
+      if (rawMsg.includes('केवळ अधिकृत')) {
+        friendlyMsg = rawMsg;
+      } else if (rawMsg.includes('popup-closed-by-user')) {
+        friendlyMsg = 'Google सत्यापन पूर्ण न झाल्यामुळे अर्ज डिलीट केले नाहीत.';
+      } else if (rawMsg.includes('Missing or insufficient permissions')) {
+        friendlyMsg = 'डिलीट करण्याची परवानगी नाही. कृपया अधिकृत प्रशासक Google खात्याने साइन इन करा.';
+      }
+      setDeleteErrorInModal(friendlyMsg);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const pendingDeleteApps = pendingDeleteIds
+    ? applications.filter((a) => a.id && pendingDeleteIds.includes(a.id))
+    : [];
 
   const summary = summarizeApplications(applications);
 
@@ -678,17 +784,66 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => loadApplications(true)}
-              disabled={isRefreshing || loading}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 bhagwa-texture-deep hover:brightness-95 text-white rounded-lg text-xs sm:text-sm font-bold shadow-xs transition-all cursor-pointer disabled:opacity-60 border border-[#9a3412]"
-              title="नवीन आलेले अर्ज लोड करा"
-            >
-              <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
-              {isRefreshing ? 'तपासत आहे...' : 'नवीन अर्ज पहा'}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {selectedIds.length > 0 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => openDeleteModal(selectedIds)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs sm:text-sm font-bold shadow-xs transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    निवडलेले डिलीट करा ({selectedIds.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedIds([])}
+                    className="inline-flex items-center gap-1 px-3 py-2 bg-white hover:bg-[#fff4e6] text-[#7c2d12] border border-[#df9c5c] rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+                  >
+                    निवड रद्द करा
+                  </button>
+                </>
+              )}
+
+              <button
+                type="button"
+                onClick={() => loadApplications(true)}
+                disabled={isRefreshing || loading}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 bhagwa-texture-deep hover:brightness-95 text-white rounded-lg text-xs sm:text-sm font-bold shadow-xs transition-all cursor-pointer disabled:opacity-60 border border-[#9a3412]"
+                title="नवीन आलेले अर्ज लोड करा"
+              >
+                <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+                {isRefreshing ? 'तपासत आहे...' : 'नवीन अर्ज पहा'}
+              </button>
+            </div>
           </div>
+
+          {deleteMessage && (
+            <div
+              className={`mx-4 mt-3 flex items-center justify-between gap-2 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm font-semibold border ${
+                deleteMessage.type === 'success'
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                  : 'bg-rose-50 border-rose-200 text-rose-800'
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                {deleteMessage.type === 'success' ? (
+                  <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+                ) : (
+                  <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                )}
+                <span>{deleteMessage.text}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDeleteMessage(null)}
+                aria-label="बंद करा"
+                className="p-0.5 hover:opacity-75 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
 
           {fetchError ? (
             <div className="p-8 text-center text-rose-700 font-semibold text-sm">
@@ -713,124 +868,163 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <table className="w-full text-left text-xs sm:text-sm border-collapse">
                 <thead>
                   <tr className="bhagwa-texture-medium text-[#431407] font-bold border-b border-[#df9c5c]">
+                    <th className="p-3 text-center w-10">
+                      <input
+                        type="checkbox"
+                        checked={allFilteredSelected}
+                        onChange={toggleSelectAllFiltered}
+                        aria-label="सर्व अर्ज निवडा"
+                        title="सर्व अर्ज निवडा"
+                        className="w-4 h-4 accent-[#c2410c] cursor-pointer rounded"
+                      />
+                    </th>
                     <th className="p-3 text-center whitespace-nowrap">नोंदणी क्र.</th>
                     <th className="p-3 whitespace-nowrap">अर्जदाराचे नाव</th>
                     <th className="p-3 whitespace-nowrap">मोबाईल व संपर्क</th>
                     <th className="p-3 whitespace-nowrap">जिल्हा व गाव</th>
                     <th className="p-3 whitespace-nowrap">कार्यकारिणी, कक्ष व पद</th>
                     <th className="p-3 whitespace-nowrap">निधी नियोजन</th>
-                    <th className="p-3 text-center whitespace-nowrap">अर्ज पहा</th>
+                    <th className="p-3 text-center whitespace-nowrap">कृती</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#f3d4b4]">
-                  {filteredApps.map((app) => (
-                    <tr key={app.id} className="hover:bg-[#fff7ed] transition-colors">
-                      <td className="p-3 text-center font-mono font-bold text-[#9a3412] whitespace-nowrap">
-                        {app.id}
-                        <span className="block text-[11px] text-[#8c5a3c] font-sans">
-                          {app.submissionDate}
-                        </span>
-                      </td>
+                  {filteredApps.map((app) => {
+                    const isChecked = Boolean(app.id && selectedIdSet.has(app.id));
+                    return (
+                      <tr
+                        key={app.id}
+                        className={`transition-colors ${
+                          isChecked ? 'bg-[#fff3e4]' : 'hover:bg-[#fff7ed]'
+                        }`}
+                      >
+                        <td className="p-3 text-center">
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={() => toggleSelectOne(app.id)}
+                            aria-label={`${app.fullName} निवडा`}
+                            className="w-4 h-4 accent-[#c2410c] cursor-pointer rounded"
+                          />
+                        </td>
 
-                      <td className="p-3">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-9 h-9 rounded-full border border-[#df9c5c] bg-[#fff5e8] overflow-hidden flex items-center justify-center flex-shrink-0">
-                            {app.photoUrl ? (
-                              <img
-                                src={app.photoUrl}
-                                alt={app.fullName}
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
-                              <span className="text-xs font-bold text-[#9a3412]">
-                                {app.fullName?.charAt(0) || 'म'}
-                              </span>
-                            )}
+                        <td className="p-3 text-center font-mono font-bold text-[#9a3412] whitespace-nowrap">
+                          {app.id}
+                          <span className="block text-[11px] text-[#8c5a3c] font-sans">
+                            {app.submissionDate}
+                          </span>
+                        </td>
+
+                        <td className="p-3">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-9 h-9 rounded-full border border-[#df9c5c] bg-[#fff5e8] overflow-hidden flex items-center justify-center flex-shrink-0">
+                              {app.photoUrl ? (
+                                <img
+                                  src={app.photoUrl}
+                                  alt={app.fullName}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <span className="text-xs font-bold text-[#9a3412]">
+                                  {app.fullName?.charAt(0) || 'म'}
+                                </span>
+                              )}
+                            </div>
+                            <div>
+                              <button
+                                type="button"
+                                onClick={() => setSelectedApp(app)}
+                                className="text-left font-bold text-[#431407] hover:text-[#c2410c] hover:underline text-sm sm:text-base cursor-pointer focus:outline-none"
+                                title="उभ्या फॉरमॅटमध्ये संपूर्ण माहिती पहा"
+                              >
+                                {app.fullName}
+                              </button>
+                              <div className="text-xs text-[#8c5a3c]">
+                                {app.gender} • वय: {app.age || '-'} वर्षे •{' '}
+                                {app.occupationType}
+                              </div>
+                            </div>
                           </div>
-                          <div>
+                        </td>
+
+                        <td className="p-3 space-y-0.5 whitespace-nowrap">
+                          <div className="flex items-center gap-1.5 font-mono text-[#29150b] font-semibold">
+                            <Phone className="w-3.5 h-3.5 text-[#c2410c]" />
+                            <span>{app.mobile}</span>
+                          </div>
+                          {app.email && (
+                            <div className="flex items-center gap-1.5 text-[#7c2d12] text-xs truncate max-w-[170px]">
+                              <Mail className="w-3.5 h-3.5 text-[#c2783e]" />
+                              <span>{app.email}</span>
+                            </div>
+                          )}
+                        </td>
+
+                        <td className="p-3">
+                          <div className="font-semibold text-[#29150b]">
+                            {app.district}
+                          </div>
+                          <div className="text-xs text-[#7c2d12]">
+                            {app.village}
+                            {app.taluka ? `, ता. ${app.taluka}` : ''}
+                          </div>
+                        </td>
+
+                        <td className="p-3">
+                          <div className="font-bold text-[#9a3412]">
+                            {app.targetLevel}
+                          </div>
+                          <div className="text-xs font-semibold text-[#431407]">
+                            पद: {app.targetPost}
+                            {app.targetLevel === 'विभागीय कार्यकारिणी' &&
+                            app.division
+                              ? ` • ${app.division}`
+                              : app.targetLevel === 'इतर कक्ष कार्यकारिणी' &&
+                                app.targetWing
+                              ? ` • ${app.targetWing}`
+                              : ''}
+                          </div>
+                        </td>
+
+                        <td className="p-3 max-w-[220px]">
+                          {app.fundingPlan && app.fundingPlan.trim() ? (
+                            <div className="text-xs text-[#29150b] line-clamp-2 font-medium">
+                              {app.fundingPlan}
+                            </div>
+                          ) : app.monthlyContribution ? (
+                            <div className="font-bold font-mono text-[#29150b]">
+                              ₹{app.monthlyContribution}/-
+                            </div>
+                          ) : (
+                            <div className="text-[#a1785a] text-xs italic">-</div>
+                          )}
+                        </td>
+
+                        <td className="p-3 text-center">
+                          <div className="inline-flex items-center gap-1.5">
                             <button
                               type="button"
                               onClick={() => setSelectedApp(app)}
-                              className="text-left font-bold text-[#431407] hover:text-[#c2410c] hover:underline text-sm sm:text-base cursor-pointer focus:outline-none"
-                              title="उभ्या फॉरमॅटमध्ये संपूर्ण माहिती पहा"
+                              className="inline-flex items-center gap-1 px-3 py-1.5 bhagwa-texture-deep hover:brightness-95 text-white rounded-lg text-xs font-semibold transition-all cursor-pointer border border-[#9a3412]"
+                              title="उभ्या फॉरमॅटमध्ये संपूर्ण अर्ज पहा व प्रिंट करा"
+                              aria-label={`${app.fullName} संपूर्ण अर्ज पहा`}
                             >
-                              {app.fullName}
+                              <Eye className="w-3.5 h-3.5" />
+                              पहा
                             </button>
-                            <div className="text-xs text-[#8c5a3c]">
-                              {app.gender} • वय: {app.age || '-'} वर्षे •{' '}
-                              {app.occupationType}
-                            </div>
+                            <button
+                              type="button"
+                              onClick={() => app.id && openDeleteModal([app.id])}
+                              className="inline-flex items-center justify-center p-1.5 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 hover:border-rose-600 rounded-lg transition-colors cursor-pointer"
+                              title="हा अर्ज डिलीट करा"
+                              aria-label={`${app.fullName} डिलीट करा`}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
                           </div>
-                        </div>
-                      </td>
-
-                      <td className="p-3 space-y-0.5 whitespace-nowrap">
-                        <div className="flex items-center gap-1.5 font-mono text-[#29150b] font-semibold">
-                          <Phone className="w-3.5 h-3.5 text-[#c2410c]" />
-                          <span>{app.mobile}</span>
-                        </div>
-                        {app.email && (
-                          <div className="flex items-center gap-1.5 text-[#7c2d12] text-xs truncate max-w-[170px]">
-                            <Mail className="w-3.5 h-3.5 text-[#c2783e]" />
-                            <span>{app.email}</span>
-                          </div>
-                        )}
-                      </td>
-
-                      <td className="p-3">
-                        <div className="font-semibold text-[#29150b]">
-                          {app.district}
-                        </div>
-                        <div className="text-xs text-[#7c2d12]">
-                          {app.village}
-                          {app.taluka ? `, ता. ${app.taluka}` : ''}
-                        </div>
-                      </td>
-
-                      <td className="p-3">
-                        <div className="font-bold text-[#9a3412]">
-                          {app.targetLevel}
-                        </div>
-                        <div className="text-xs font-semibold text-[#431407]">
-                          पद: {app.targetPost}
-                          {app.targetLevel === 'विभागीय कार्यकारिणी' &&
-                          app.division
-                            ? ` • ${app.division}`
-                            : app.targetLevel === 'इतर कक्ष कार्यकारिणी' &&
-                              app.targetWing
-                            ? ` • ${app.targetWing}`
-                            : ''}
-                        </div>
-                      </td>
-
-                      <td className="p-3 max-w-[220px]">
-                        {app.fundingPlan && app.fundingPlan.trim() ? (
-                          <div className="text-xs text-[#29150b] line-clamp-2 font-medium">
-                            {app.fundingPlan}
-                          </div>
-                        ) : app.monthlyContribution ? (
-                          <div className="font-bold font-mono text-[#29150b]">
-                            ₹{app.monthlyContribution}/-
-                          </div>
-                        ) : (
-                          <div className="text-[#a1785a] text-xs italic">-</div>
-                        )}
-                      </td>
-
-                      <td className="p-3 text-center">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedApp(app)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 bhagwa-texture-deep hover:brightness-95 text-white rounded-lg text-xs font-semibold transition-all cursor-pointer border border-[#9a3412]"
-                          title="उभ्या फॉरमॅटमध्ये संपूर्ण अर्ज पहा व प्रिंट करा"
-                          aria-label={`${app.fullName} संपूर्ण अर्ज पहा`}
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                          पहा
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -890,6 +1084,98 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 className="px-4 py-2 bhagwa-texture-deep hover:brightness-95 text-white rounded-lg text-sm font-bold shadow-xs transition-all cursor-pointer border border-[#9a3412]"
               >
                 होय, माहिती सेव्ह करा
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {pendingDeleteIds && pendingDeleteIds.length > 0 && (
+        <div className="no-print fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#291003]/65 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 border-2 border-rose-600 shadow-2xl space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center flex-shrink-0 border border-rose-200">
+                  <Trash2 className="w-5 h-5" />
+                </div>
+                <h3 className="text-lg font-bold text-[#5c1d05]">
+                  निवडलेले अर्ज डिलीट करायचे का?
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!isDeleting) {
+                    setPendingDeleteIds(null);
+                    setDeleteErrorInModal('');
+                  }
+                }}
+                aria-label="बंद करा"
+                className="text-[#8c5a3c] hover:text-[#431407] p-1 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="bg-rose-50/70 border border-rose-200 rounded-xl p-3.5 text-sm text-[#29150b] space-y-2">
+              <p className="font-semibold">
+                एकूण <strong className="font-mono text-rose-700">{pendingDeleteIds.length}</strong> अर्ज कायमचे डिलीट केले जातील. ही कृती पूर्ववत करता येणार नाही.
+              </p>
+              {pendingDeleteApps.length > 0 && (
+                <ul className="text-xs text-[#431407] space-y-1 max-h-32 overflow-y-auto border-t border-rose-200 pt-2">
+                  {pendingDeleteApps.slice(0, 5).map((item) => (
+                    <li key={item.id} className="truncate font-medium">
+                      • {item.fullName} (<span className="font-mono">{item.id}</span>)
+                    </li>
+                  ))}
+                  {pendingDeleteApps.length > 5 && (
+                    <li className="text-[#7c2d12] font-bold">
+                      ...आणि इतर {pendingDeleteApps.length - 5} अर्ज
+                    </li>
+                  )}
+                </ul>
+              )}
+            </div>
+
+            {!isVerifiedAdminAuth && (
+              <div className="bg-[#fff7ec] border border-[#df9c5c] rounded-xl p-3 text-xs text-[#5c1d05] font-medium">
+                सुरक्षेसाठी अर्ज डिलीट करण्यापूर्वी अधिकृत प्रशासक Google खात्याचे (
+                <strong className="font-mono">padmakarshinde043@gmail.com</strong>) सत्यापन आवश्यक आहे.
+              </div>
+            )}
+
+            {deleteErrorInModal && (
+              <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg text-xs font-semibold flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                <span>{deleteErrorInModal}</span>
+              </div>
+            )}
+
+            <div className="flex items-center justify-end gap-2.5 pt-1">
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => {
+                  setPendingDeleteIds(null);
+                  setDeleteErrorInModal('');
+                }}
+                className="px-4 py-2 bg-[#fff4e6] hover:bg-[#ffe8cf] text-[#5c1d05] rounded-lg text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
+              >
+                रद्द करा
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={handleConfirmDelete}
+                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-sm font-bold shadow-xs transition-colors cursor-pointer disabled:opacity-60 inline-flex items-center gap-1.5"
+              >
+                <Trash2 className="w-4 h-4" />
+                {isDeleting
+                  ? 'डिलीट होत आहे...'
+                  : isVerifiedAdminAuth
+                  ? 'होय, कायमचे डिलीट करा'
+                  : 'Google ने सत्यापित करून डिलीट करा'}
               </button>
             </div>
           </div>

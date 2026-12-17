@@ -8,6 +8,7 @@ import {
   serverTimestamp,
   setDoc,
   Timestamp,
+  writeBatch,
 } from 'firebase/firestore';
 import { ApplicationFormData, FamilyMember } from '../types/index';
 import { db, handleFirestoreError, OperationType } from './firebase';
@@ -230,6 +231,50 @@ export async function fetchApplicationsFromFirestore(
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, APPLICATIONS_COLLECTION);
   }
+}
+
+export async function deleteApplicationsFromFirestore(
+  applicationIds: string[]
+): Promise<string[]> {
+  const validIds = Array.from(
+    new Set(
+      applicationIds.filter(
+        (id) => typeof id === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(id)
+      )
+    )
+  );
+
+  if (validIds.length === 0) return [];
+
+  const CHUNK_SIZE = 450;
+  for (let i = 0; i < validIds.length; i += CHUNK_SIZE) {
+    const chunk = validIds.slice(i, i + CHUNK_SIZE);
+    const batch = writeBatch(db);
+    chunk.forEach((id) => {
+      batch.delete(doc(db, APPLICATIONS_COLLECTION, id));
+    });
+
+    const targetPath =
+      chunk.length === 1
+        ? `${APPLICATIONS_COLLECTION}/${chunk[0]}`
+        : `${APPLICATIONS_COLLECTION} (${chunk.length} docs)`;
+
+    try {
+      await batch.commit();
+    } catch (error) {
+      handleFirestoreError(error, OperationType.DELETE, targetPath);
+    }
+  }
+
+  const deletedSet = new Set(validIds);
+  const existing = readLocalApplicationsCache();
+  if (existing) {
+    writeLocalApplicationsCache(
+      existing.apps.filter((app) => !app.id || !deletedSet.has(app.id))
+    );
+  }
+
+  return validIds;
 }
 
 export function getStoredSheetConfig(): SheetSyncResult | null {

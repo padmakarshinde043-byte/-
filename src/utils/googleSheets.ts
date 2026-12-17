@@ -78,6 +78,28 @@ export const getAccessToken = async (): Promise<string | null> => {
   return cachedAccessToken;
 };
 
+export const subscribeToFirebaseUser = (
+  onChange: (user: User | null) => void
+) => {
+  return onAuthStateChanged(auth, (user) => {
+    onChange(user);
+  });
+};
+
+export const signInAdminWithGoogle = async (): Promise<User> => {
+  const adminProvider = new GoogleAuthProvider();
+  adminProvider.setCustomParameters({ prompt: 'select_account' });
+  const result = await signInWithPopup(auth, adminProvider);
+  if (!isAllowedAdminEmail(result.user.email)) {
+    await auth.signOut();
+    cachedAccessToken = null;
+    throw new Error(
+      'केवळ अधिकृत केंद्रीय कार्यालयीन प्रशासक ई-मेल द्वारेच अर्ज डिलीट करता येतात.'
+    );
+  }
+  return result.user;
+};
+
 export const googleSignOut = async () => {
   await auth.signOut();
   cachedAccessToken = null;
