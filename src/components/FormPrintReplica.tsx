@@ -2,7 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { toPng } from 'html-to-image';
 import { jsPDF } from 'jspdf';
 import { ApplicationFormData } from '../types/index';
-import { OFFICIAL_NOTICE } from '../utils/constants';
+import {
+  OFFICIAL_NOTICE,
+  CODE_OF_CONDUCT_PART_1,
+  PLEDGE_PART_2_CLAUSES,
+} from '../utils/constants';
 import { Download, X, Loader2 } from 'lucide-react';
 
 interface FormPrintReplicaProps {
@@ -41,10 +45,6 @@ const ReplicaDocumentBody: React.FC<ReplicaDocumentBodyProps> = ({
   const addressGridClass = isFixedA4
     ? 'grid grid-cols-3 gap-x-3 gap-y-1.5 text-sm'
     : 'print-a4-grid-3 grid grid-cols-1 sm:grid-cols-3 gap-x-3 gap-y-1.5 text-sm';
-
-  const photoSignRowClass = isFixedA4
-    ? 'mt-3 pt-2.5 border-t-2 border-[#7c2d12] flex flex-row items-end justify-between gap-4'
-    : 'print-a4-row-between mt-3 pt-2.5 border-t-2 border-[#7c2d12] flex flex-col sm:flex-row sm:items-end justify-between gap-3';
 
   const organizationalQuestions = [
     {
@@ -398,41 +398,161 @@ const ReplicaDocumentBody: React.FC<ReplicaDocumentBodyProps> = ({
           ))}
         </div>
 
-        {/* 12. आदर्श आचारसंहिता व हमीपत्र (प्रश्न 1-4 नंतर) */}
+        {/* Page 1 Footer */}
+      </div>
+      <div className="pt-2 border-t border-dashed border-[#c2410c]/70 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#7c2d12] font-bold">
+        <span>मराठा सेवा संघ केंद्रीय कार्यालय, महाराष्ट्र</span>
+        <span>पान 1 | सचिव कार्यालय: {OFFICIAL_NOTICE.secretaryName}</span>
+      </div>
+    </div>
+  );
+};
+
+const ReplicaPageTwo: React.FC<ReplicaDocumentBodyProps> = ({
+  application,
+  isFixedA4 = false,
+  id,
+}) => {
+  const photoSignRowClass = isFixedA4
+    ? 'mt-2.5 pt-2.5 border-t-2 border-[#7c2d12] flex flex-row items-end justify-between gap-4'
+    : 'print-a4-row-between mt-2.5 pt-2.5 border-t-2 border-[#7c2d12] flex flex-col sm:flex-row sm:items-end justify-between gap-3';
+
+  const executiveLevelShort =
+    application.targetLevel === 'इतर कक्ष कार्यकारिणी'
+      ? application.targetWing
+      : application.targetLevel?.replace(' कार्यकारिणी', '') || '____________';
+
+  const executiveFullLabel =
+    application.targetLevel === 'विभागीय कार्यकारिणी' && application.division
+      ? `${application.targetLevel} (${application.division})`
+      : application.targetLevel === 'जिल्हा कार्यकारिणी' && (application.targetDistrict || application.district)
+      ? `${application.targetLevel} (${application.targetDistrict || application.district})`
+      : application.targetLevel === 'इतर कक्ष कार्यकारिणी' && application.targetWing
+      ? `${application.targetLevel} (${application.targetWing})`
+      : application.targetLevel || '____________________';
+
+  return (
+    <div
+      id={id}
+      style={{
+        colorScheme: 'light',
+        backgroundColor: '#ffffff',
+        color: '#29150b',
+        width: isFixedA4 ? '860px' : undefined,
+        minHeight: isFixedA4 ? '1216px' : undefined,
+        boxSizing: 'border-box',
+      }}
+      className={`bg-white ${
+        isFixedA4 ? 'p-4' : 'max-w-[860px] mx-auto p-3 sm:p-5'
+      } border-2 border-[#7c2d12] shadow-sm text-[#29150b] text-xs font-['Noto_Sans_Devanagari','Mukta',sans-serif] leading-snug flex flex-col justify-between space-y-2`}
+    >
+      <div className="space-y-2">
+        {/* Compact Page 2 Header Ribbon */}
+        <div className="bhagwa-texture-deep text-white px-4 py-1.5 rounded-xs flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold">
+          <span>मराठा सेवा संघ - कार्यकारिणी निवड प्रक्रिया 2027 - 2030</span>
+          <span className="font-mono whitespace-nowrap">
+            नोंदणी क्र.: {application.id || 'MSS-2026'}
+          </span>
+        </div>
+
+        {/* 12. मराठा सेवा संघ आदर्श आचारसंहिता व हमीपत्र */}
         <div className="border border-[#7c2d12] bg-[#fffaf4]">
-          <div className="bg-[#fff3e4] px-3 py-1.5 font-bold text-[#5c1d05] border-b border-[#7c2d12]/60 text-sm flex flex-wrap items-center justify-between gap-2">
-            <span>12. आदर्श आचारसंहिता व हमीपत्र</span>
-            <strong className="text-[#9a3412] text-xs sm:text-sm">[✓] हमीपत्र व प्रतिज्ञापत्र मान्य आहे.</strong>
+          <div className="bhagwa-texture-medium px-3 py-1.5 font-bold text-[#431407] border-b border-[#7c2d12] text-sm flex flex-wrap items-center justify-between gap-2">
+            <span>12. मराठा सेवा संघ आदर्श आचारसंहिता व हमीपत्र</span>
+            <strong className="text-[#9a3412] text-xs">[✓] हमीपत्र व आचारसंहिता मान्य आहे.</strong>
           </div>
-          <div className="px-3 py-2 text-xs leading-snug space-y-1 text-[#29150b]">
-            <p className="font-bold text-[#5c1d05]">
-              या प्रतिज्ञापत्राद्वारे सत्य व गांभीर्यपूर्वक प्रतिज्ञा करतो/करते की:
-            </p>
-            <p>
-              <strong>1. विचारधारेवर पूर्ण निष्ठा:</strong> माझा मराठा सेवा संघाच्या मूलभूत विचारधारेवर, संविधानावर आणि ध्येयधोरणांवर पूर्ण विश्वास आणि अढळ निष्ठा आहे. राष्ट्रमाता जिजाऊ, छत्रपती शिवाजी महाराज, छत्रपती संभाजी महाराज, महात्मा जोतीराव फुले, राजर्षी छत्रपती शाहू महाराज, डॉ. बाबासाहेब आंबेडकर आणि इतर सर्व बहुजन महापुरुषांच्या पुरोगामी व विज्ञाननिष्ठ विचारांचा वारसा पुढे नेण्यासाठी मी कटिबद्ध राहीन.
-            </p>
-            <p>
-              <strong>2. आदर्श आचारसंहितेचे पालन:</strong> संघटनेने ठरवून दिलेल्या मराठा सेवा संघाच्या आदर्श आचारसंहितेचे पालन करणे माझ्यावर पूर्णपणे बंधनकारक राहील. संघटनेची प्रतिमा मलिन होईल असे कोणतेही वर्तन माझ्याकडून घडणार नाही.
-            </p>
-            <p>
-              <strong>3. पदाचा कालावधी:</strong> राज्य किंवा संबंधित कार्यकारिणीतील माझ्या पदाचा कालावधी 3 वर्षांचा राहील, ही अट मला पूर्णपणे मान्य आहे.
-            </p>
-            <p>
-              <strong>4. शिस्तभंगाची कारवाई व पदमुक्तीचे अधिकार:</strong> आदर्श आचारसंहितेचे अथवा संघटनेच्या नियमांचे पालन न केल्यास, मला पदावरून पदमुक्त करण्याचे सर्व अधिकार वरिष्ठ कार्यकारिणीला व केंद्रीय कार्यालयाला असतील, यास माझी पूर्ण संमती असून त्यावर माझा कोणताही आक्षेप राहणार नाही.
-            </p>
-            <p>
-              <strong>5. निःस्वार्थ संघटन कार्य:</strong> कोणत्याही वैयक्तिक स्वार्थाशिवाय, समाजप्रबोधन आणि संघटना बळकटीकरणासाठी मी प्रामाणिकपणे कार्य करेन.
-            </p>
-            <p className="font-bold text-[#5c1d05]">
-              वरील सर्व अटी, नियम व मजकूर मला पूर्णपणे मान्य असून, मी स्वखुशीने व कोणत्याही दबावाशिवाय हे प्रतिज्ञापत्र लिहून देत आहे.
-            </p>
+
+          <div className="p-2.5 space-y-2 text-[11.5px] leading-[1.42] text-[#29150b]">
+            {/* भाग 1 : आदर्श आचारसंहिता */}
+            <div className="bg-white border border-[#df9c5c] p-2.5 space-y-1">
+              <div className="font-extrabold text-[#7c2d12] text-xs border-b border-[#edc69f] pb-1 mb-1">
+                भाग 1 : आदर्श आचारसंहिता
+              </div>
+              {CODE_OF_CONDUCT_PART_1.map((item) => (
+                <div key={item.num}>
+                  <p>
+                    <strong>
+                      {item.num}. {item.title}:
+                    </strong>{' '}
+                    {item.body}
+                  </p>
+                  {'subItems' in item && item.subItems && (
+                    <div className="pl-4 font-semibold text-[#5c1d05]">
+                      {item.subItems.map((sub, i) => (
+                        <p key={i}>{sub}</p>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* भाग 2 : हमीपत्र */}
+            <div className="bg-white border border-[#df9c5c] p-2.5 space-y-1">
+              <div className="font-extrabold text-[#7c2d12] text-xs border-b border-[#edc69f] pb-1 mb-1">
+                भाग 2 : हमीपत्र
+              </div>
+              <p className="font-semibold">
+                मी, श्री./सौ./कु.{' '}
+                <strong className="underline">{application.fullName?.trim() || '______________________________'}</strong>
+                , राहणार{' '}
+                <strong className="underline">{application.village?.trim() || '____________________'}</strong>
+                , ता.{' '}
+                <strong className="underline">{application.taluka?.trim() || '____________'}</strong>
+                , जि.{' '}
+                <strong className="underline">{application.district?.trim() || '____________'}</strong>
+                , मराठा सेवा संघाच्या{' '}
+                <strong className="underline">{executiveLevelShort}</strong>{' '}
+                (तालुका/जिल्हा/विभागीय/राज्य) कार्यकारिणीवर{' '}
+                <strong className="underline">{application.targetPost?.trim() || '____________'}</strong>{' '}
+                या पदावर माझी निवड झाल्यानिमित्त, या हमीपत्राद्वारे सत्य व गांभीर्यपूर्वक प्रतिज्ञा करतो/करते की:
+              </p>
+
+              {PLEDGE_PART_2_CLAUSES.map((clause) => (
+                <p key={clause.num}>
+                  <strong>
+                    {clause.num}. {clause.title}:
+                  </strong>{' '}
+                  {clause.body}
+                </p>
+              ))}
+
+              <p className="font-bold text-[#5c1d05] pt-0.5">
+                वरील सर्व अटी, नियम व मजकूर मला पूर्णपणे मान्य असून, मी हे हमीपत्र स्वखुशीने व कोणत्याही दबावाशिवाय लिहून देत आहे.
+              </p>
+
+              <div className="pt-1.5 mt-1 border-t border-dashed border-[#c2410c]/50 grid grid-cols-2 gap-x-4 gap-y-0.5 text-[11px] text-[#431407]">
+                <div>
+                  नाव: <strong>{application.fullName?.trim() || '____________________'}</strong>
+                </div>
+                <div>
+                  पद: <strong>{application.targetPost?.trim() || '____________________'}</strong>
+                </div>
+                <div>
+                  कार्यकारिणी: <strong>{executiveFullLabel}</strong>
+                </div>
+                <div>
+                  आजीवन सभासद क्रमांक:{' '}
+                  <strong className="font-mono">
+                    {application.isLifeMember ? (application.lifeMemberNo?.trim() || 'होय') : '____________________'}
+                  </strong>
+                </div>
+                <div>
+                  मोबाईल क्रमांक: <strong className="font-mono">{application.mobile?.trim() || '____________________'}</strong>
+                </div>
+                <div>
+                  ठिकाण: <strong>{application.submissionPlace?.trim() || application.village?.trim() || '____________________'}</strong>
+                  {' | '}दिनांक: <strong className="font-mono">{application.submissionDate || '____________'}</strong>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
         {/* Photo, Place/Date & Signature Strip (आदर्श आचारसंहिता व हमीपत्राच्या खाली) */}
         <div className={photoSignRowClass}>
           <div className="flex items-end gap-4">
-            <div className="w-22 h-26 sm:w-24 sm:h-28 border-2 border-[#7c2d12] bg-[#fff8f0] flex items-center justify-center overflow-hidden flex-shrink-0 shadow-xs">
+            <div className="w-22 h-24 sm:w-24 sm:h-26 border-2 border-[#7c2d12] bg-[#fff8f0] flex items-center justify-center overflow-hidden flex-shrink-0 shadow-xs">
               {application.photoUrl ? (
                 <img
                   src={application.photoUrl}
@@ -445,7 +565,7 @@ const ReplicaDocumentBody: React.FC<ReplicaDocumentBodyProps> = ({
                 </span>
               )}
             </div>
-            <div className="text-sm space-y-1.5 text-[#431407] min-w-0">
+            <div className="text-xs sm:text-sm space-y-1 text-[#431407] min-w-0">
               <div className="break-words">
                 ठिकाण: <strong>{application.submissionPlace || application.village || '-'}</strong>
               </div>
@@ -456,18 +576,18 @@ const ReplicaDocumentBody: React.FC<ReplicaDocumentBodyProps> = ({
           </div>
 
           <div className="text-right flex flex-col items-end">
-            <div className="w-48 h-20 border-b-2 border-[#7c2d12] flex items-center justify-center p-1 bg-[#fffaf4] shadow-xs">
+            <div className="w-48 h-18 border-b-2 border-[#7c2d12] flex items-center justify-center p-1 bg-[#fffaf4] shadow-xs">
               {application.signatureUrl ? (
                 <img
                   src={application.signatureUrl}
                   alt="स्वाक्षरी"
-                  className="max-h-16 max-w-full object-contain"
+                  className="max-h-14 max-w-full object-contain"
                 />
               ) : (
                 <span className="text-sm text-[#8c5a3c]">स्वाक्षरी</span>
               )}
             </div>
-            <span className="text-sm font-bold text-[#5c1d05] mt-1.5 block">
+            <span className="text-xs sm:text-sm font-bold text-[#5c1d05] mt-1 block">
               अर्जदाराची स्वाक्षरी ({application.fullName || 'अर्जदार'})
             </span>
           </div>
@@ -475,18 +595,113 @@ const ReplicaDocumentBody: React.FC<ReplicaDocumentBodyProps> = ({
       </div>
 
       {/* Central Office Footer */}
-      <div className="pt-2 border-t border-dashed border-[#c2410c]/70 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#7c2d12] font-bold">
+      <div className="pt-1.5 border-t border-dashed border-[#c2410c]/70 flex flex-wrap items-center justify-between gap-2 text-xs text-[#7c2d12] font-bold">
         <span>मराठा सेवा संघ केंद्रीय कार्यालय, महाराष्ट्र</span>
-        <span>सचिव कार्यालय: {OFFICIAL_NOTICE.secretaryName}</span>
+        <span>पान 2 | सचिव कार्यालय: {OFFICIAL_NOTICE.secretaryName}</span>
       </div>
     </div>
   );
 };
 
+async function appendElementToPdfPages(
+  pdf: jsPDF,
+  element: HTMLElement,
+  isFirstDocumentPage: boolean
+): Promise<boolean> {
+  const imgs = Array.from(element.querySelectorAll('img'));
+  await Promise.all(
+    imgs.map((img) => {
+      if (img.complete) return Promise.resolve();
+      return new Promise<void>((resolve) => {
+        img.onload = () => resolve();
+        img.onerror = () => resolve();
+      });
+    })
+  );
+
+  const dataUrl = await toPng(element, {
+    pixelRatio: 2,
+    backgroundColor: '#ffffff',
+    width: element.scrollWidth,
+    height: element.scrollHeight,
+    cacheBust: true,
+    skipFonts: true,
+  });
+
+  const img = new Image();
+  await new Promise<void>((resolve, reject) => {
+    img.onload = () => resolve();
+    img.onerror = () => reject(new Error('Image load failed'));
+    img.src = dataUrl;
+  });
+
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  const pageHeight = pdf.internal.pageSize.getHeight();
+  const margin = 3;
+  const usableWidth = pageWidth - margin * 2;
+  const usableHeight = pageHeight - margin * 2;
+
+  const targetRatio = usableHeight / usableWidth;
+  const imageRatio = img.height / img.width;
+
+  if (imageRatio <= targetRatio * 1.04) {
+    if (!isFirstDocumentPage) {
+      pdf.addPage();
+    }
+    const scale = Math.min(usableWidth / img.width, usableHeight / img.height);
+    const renderWidth = img.width * scale;
+    const renderHeight = img.height * scale;
+    const offsetX = (pageWidth - renderWidth) / 2;
+    const offsetY = (pageHeight - renderHeight) / 2;
+    pdf.addImage(dataUrl, 'PNG', offsetX, offsetY, renderWidth, renderHeight, undefined, 'FAST');
+    return false;
+  }
+
+  // Long content slice across consecutive full-width A4 portrait pages
+  const slicePixelHeight = Math.floor(img.width * targetRatio);
+  let yOffset = 0;
+  let first = isFirstDocumentPage;
+
+  while (yOffset < img.height) {
+    if (!first) {
+      pdf.addPage();
+    }
+    first = false;
+
+    const currentSliceHeight = Math.min(slicePixelHeight, img.height - yOffset);
+    const canvas = document.createElement('canvas');
+    canvas.width = img.width;
+    canvas.height = currentSliceHeight;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(
+        img,
+        0,
+        yOffset,
+        img.width,
+        currentSliceHeight,
+        0,
+        0,
+        img.width,
+        currentSliceHeight
+      );
+      const sliceDataUrl = canvas.toDataURL('image/png');
+      const renderHeight = (currentSliceHeight / img.width) * usableWidth;
+      pdf.addImage(sliceDataUrl, 'PNG', margin, margin, usableWidth, renderHeight, undefined, 'FAST');
+    }
+    yOffset += currentSliceHeight;
+  }
+
+  return false;
+}
+
 export const FormPrintReplica: React.FC<FormPrintReplicaProps> = ({ application, onClose }) => {
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
   const [pdfError, setPdfError] = useState('');
-  const a4ExportRef = useRef<HTMLDivElement>(null);
+  const page1ExportRef = useRef<HTMLDivElement>(null);
+  const page2ExportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -497,8 +712,9 @@ export const FormPrintReplica: React.FC<FormPrintReplicaProps> = ({ application,
   }, [onClose]);
 
   const handleDownloadDirectPdf = async () => {
-    const target = a4ExportRef.current;
-    if (!target) return;
+    const p1 = page1ExportRef.current;
+    const p2 = page2ExportRef.current;
+    if (!p1 || !p2) return;
 
     setIsDownloadingPdf(true);
     setPdfError('');
@@ -508,52 +724,14 @@ export const FormPrintReplica: React.FC<FormPrintReplicaProps> = ({ application,
         await document.fonts.ready;
       }
 
-      const imgs = Array.from(target.querySelectorAll('img'));
-      await Promise.all(
-        imgs.map((img) => {
-          if (img.complete) return Promise.resolve();
-          return new Promise<void>((resolve) => {
-            img.onload = () => resolve();
-            img.onerror = () => resolve();
-          });
-        })
-      );
-
-      const dataUrl = await toPng(target, {
-        pixelRatio: 2,
-        backgroundColor: '#ffffff',
-        width: target.scrollWidth,
-        height: target.scrollHeight,
-        cacheBust: true,
-        skipFonts: true,
-      });
-
-      const img = new Image();
-      await new Promise<void>((resolve, reject) => {
-        img.onload = () => resolve();
-        img.onerror = () => reject(new Error('Image load failed'));
-        img.src = dataUrl;
-      });
-
       const pdf = new jsPDF({
         orientation: 'portrait',
         unit: 'mm',
         format: 'a4',
       });
 
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-      const margin = 3;
-      const usableWidth = pageWidth - margin * 2;
-      const usableHeight = pageHeight - margin * 2;
-
-      const scale = Math.min(usableWidth / img.width, usableHeight / img.height);
-      const renderWidth = img.width * scale;
-      const renderHeight = img.height * scale;
-      const offsetX = (pageWidth - renderWidth) / 2;
-      const offsetY = (pageHeight - renderHeight) / 2;
-
-      pdf.addImage(dataUrl, 'PNG', offsetX, offsetY, renderWidth, renderHeight, undefined, 'FAST');
+      await appendElementToPdfPages(pdf, p1, true);
+      await appendElementToPdfPages(pdf, p2, false);
 
       const safeName = (application.fullName || 'अर्जदार').replace(/[^a-zA-Z0-9_\u0900-\u097F_-]/g, '_');
       const safeId = (application.id || 'MSS-2026').replace(/[^a-zA-Z0-9_-]/g, '_');
@@ -613,24 +791,28 @@ export const FormPrintReplica: React.FC<FormPrintReplicaProps> = ({ application,
         )}
 
         {/* Responsive Preview & Printable Paper */}
-        <div className="print-scroll-area flex-1 overflow-y-auto p-2.5 sm:p-5 bg-[#fff8f0]">
-          <ReplicaDocumentBody application={application} id="printable-replica-document" />
+        <div id="printable-replica-document" className="print-scroll-area flex-1 overflow-y-auto p-2.5 sm:p-5 bg-[#fff8f0] space-y-5">
+          <ReplicaDocumentBody application={application} />
+          <ReplicaPageTwo application={application} />
         </div>
 
-        {/* Dedicated Off-Screen Fixed 860px Width Desktop-A4 Clone for PDF Export */}
+        {/* Dedicated Off-Screen Fixed 860px Width Desktop-A4 Clones for PDF Export */}
         <div
           aria-hidden="true"
-          className="no-print fixed -left-[99999px] top-0 pointer-events-none select-none bg-white"
+          className="no-print fixed -left-[99999px] top-0 pointer-events-none select-none bg-white space-y-6"
         >
-          <div ref={a4ExportRef} style={{ width: '860px', minHeight: '1216px', backgroundColor: '#ffffff' }}>
+          <div ref={page1ExportRef} style={{ width: '860px', minHeight: '1216px', backgroundColor: '#ffffff' }}>
             <ReplicaDocumentBody application={application} isFixedA4 />
+          </div>
+          <div ref={page2ExportRef} style={{ width: '860px', minHeight: '1216px', backgroundColor: '#ffffff' }}>
+            <ReplicaPageTwo application={application} isFixedA4 />
           </div>
         </div>
 
         {/* Modal Bottom Bar - Hidden in Print */}
         <div className="no-print bhagwa-texture-soft px-4 sm:px-6 py-2.5 border-t border-[#e9bd92] flex items-center justify-between gap-2">
           <span className="text-xs sm:text-sm text-[#5c1d05] font-medium">
-            टीप: &apos;अर्ज प्रिंट करा&apos; वर क्लिक करताच संपूर्ण अर्ज एकाच पूर्ण A4 पानावर PDF स्वरूपात डाऊनलोड होईल.
+            टीप: &apos;अर्ज प्रिंट करा&apos; वर क्लिक करताच संपूर्ण अर्ज उभ्या A4 पानांवर PDF स्वरूपात डाऊनलोड होईल.
           </span>
           <button
             type="button"

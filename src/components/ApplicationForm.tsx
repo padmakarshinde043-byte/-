@@ -12,6 +12,8 @@ import {
   MAHARASHTRA_DISTRICTS,
   MAHARASHTRA_DIVISIONS,
   OCCUPATION_TYPES,
+  CODE_OF_CONDUCT_PART_1,
+  PLEDGE_PART_2_CLAUSES,
 } from '../utils/constants';
 import { calculateAge, validateApplication } from '../utils/logic';
 import { submitApplicationToFirestore } from '../utils/firestoreService';
@@ -857,32 +859,126 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
           {/* ============================================================== */}
           {/* 12. आदर्श आचारसंहिता, ठिकाण/दिनांक व हमीपत्र */}
           {/* ============================================================== */}
-          <section id="field-agreedToTerms" className="bhagwa-texture-soft border border-[#e9bd92] rounded-xl p-4 sm:p-5 space-y-3.5">
+          <section id="field-agreedToTerms" className="bhagwa-texture-soft border border-[#e9bd92] rounded-xl p-4 sm:p-5 space-y-4">
             <h3 className="text-base sm:text-lg font-bold text-[#5c1d05] font-noto">
-              12. आदर्श आचारसंहिता व हमीपत्र
+              12. मराठा सेवा संघ आदर्श आचारसंहिता व हमीपत्र
             </h3>
-            <div className="bg-white p-4 rounded-lg border border-[#e7b587] text-[#29150b] text-sm leading-relaxed space-y-2">
-              <p className="font-bold text-[#5c1d05]">
-                या प्रतिज्ञापत्राद्वारे सत्य व गांभीर्यपूर्वक प्रतिज्ञा करतो/करते की:
+
+            {/* भाग 1 : आदर्श आचारसंहिता */}
+            <div className="bg-white p-4 sm:p-5 rounded-lg border border-[#e7b587] text-[#29150b] text-sm leading-relaxed space-y-2.5">
+              <div className="pb-2 border-b border-[#edc69f]">
+                <h4 className="text-sm sm:text-base font-extrabold text-[#7c2d12]">
+                  भाग 1 : आदर्श आचारसंहिता
+                </h4>
+              </div>
+              {CODE_OF_CONDUCT_PART_1.map((item) => (
+                <div key={item.num} className="space-y-1">
+                  <p>
+                    <strong>
+                      {item.num}. {item.title}:
+                    </strong>{' '}
+                    {item.body}
+                  </p>
+                  {'subItems' in item && item.subItems && (
+                    <div className="pl-4 space-y-0.5 font-semibold text-[#5c1d05]">
+                      {item.subItems.map((sub, i) => (
+                        <p key={i}>{sub}</p>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* भाग 2 : हमीपत्र */}
+            <div className="bg-white p-4 sm:p-5 rounded-lg border border-[#e7b587] text-[#29150b] text-sm leading-relaxed space-y-2.5">
+              <div className="pb-2 border-b border-[#edc69f]">
+                <h4 className="text-sm sm:text-base font-extrabold text-[#7c2d12]">
+                  भाग 2 : हमीपत्र
+                </h4>
+              </div>
+
+              <p className="font-semibold text-[#29150b]">
+                मी, श्री./सौ./कु.{' '}
+                <span className="underline decoration-[#c2410c] font-bold px-1">
+                  {formData.fullName?.trim() || '______________________________'}
+                </span>
+                , राहणार{' '}
+                <span className="underline decoration-[#c2410c] font-bold px-1">
+                  {formData.village?.trim() || '____________________'}
+                </span>
+                , ता.{' '}
+                <span className="underline decoration-[#c2410c] font-bold px-1">
+                  {formData.taluka?.trim() || '____________'}
+                </span>
+                , जि.{' '}
+                <span className="underline decoration-[#c2410c] font-bold px-1">
+                  {formData.district?.trim() || '____________'}
+                </span>
+                , मराठा सेवा संघाच्या{' '}
+                <span className="underline decoration-[#c2410c] font-bold px-1">
+                  {formData.targetLevel === 'इतर कक्ष कार्यकारिणी'
+                    ? formData.targetWing
+                    : formData.targetLevel?.replace(' कार्यकारिणी', '') || '____________'}
+                </span>{' '}
+                (तालुका/जिल्हा/विभागीय/राज्य) कार्यकारिणीवर{' '}
+                <span className="underline decoration-[#c2410c] font-bold px-1">
+                  {formData.targetPost?.trim() || '____________'}
+                </span>{' '}
+                या पदावर माझी निवड झाल्यानिमित्त, या हमीपत्राद्वारे सत्य व गांभीर्यपूर्वक प्रतिज्ञा करतो/करते की:
               </p>
-              <p>
-                <strong>1. विचारधारेवर पूर्ण निष्ठा:</strong> माझा मराठा सेवा संघाच्या मूलभूत विचारधारेवर, संविधानावर आणि ध्येयधोरणांवर पूर्ण विश्वास आणि अढळ निष्ठा आहे. राष्ट्रमाता जिजाऊ, छत्रपती शिवाजी महाराज, छत्रपती संभाजी महाराज, महात्मा जोतीराव फुले, राजर्षी छत्रपती शाहू महाराज, डॉ. बाबासाहेब आंबेडकर आणि इतर सर्व बहुजन महापुरुषांच्या पुरोगामी व विज्ञाननिष्ठ विचारांचा वारसा पुढे नेण्यासाठी मी कटिबद्ध राहीन.
-              </p>
-              <p>
-                <strong>2. आदर्श आचारसंहितेचे पालन:</strong> संघटनेने ठरवून दिलेल्या मराठा सेवा संघाच्या आदर्श आचारसंहितेचे पालन करणे माझ्यावर पूर्णपणे बंधनकारक राहील. संघटनेची प्रतिमा मलिन होईल असे कोणतेही वर्तन माझ्याकडून घडणार नाही.
-              </p>
-              <p>
-                <strong>3. पदाचा कालावधी:</strong> राज्य किंवा संबंधित कार्यकारिणीतील माझ्या पदाचा कालावधी 3 वर्षांचा राहील, ही अट मला पूर्णपणे मान्य आहे.
-              </p>
-              <p>
-                <strong>4. शिस्तभंगाची कारवाई व पदमुक्तीचे अधिकार:</strong> आदर्श आचारसंहितेचे अथवा संघटनेच्या नियमांचे पालन न केल्यास, मला पदावरून पदमुक्त करण्याचे सर्व अधिकार वरिष्ठ कार्यकारिणीला व केंद्रीय कार्यालयाला असतील, यास माझी पूर्ण संमती असून त्यावर माझा कोणताही आक्षेप राहणार नाही.
-              </p>
-              <p>
-                <strong>5. निःस्वार्थ संघटन कार्य:</strong> कोणत्याही वैयक्तिक स्वार्थाशिवाय, समाजप्रबोधन आणि संघटना बळकटीकरणासाठी मी प्रामाणिकपणे कार्य करेन.
-              </p>
+
+              {PLEDGE_PART_2_CLAUSES.map((clause) => (
+                <p key={clause.num}>
+                  <strong>
+                    {clause.num}. {clause.title}:
+                  </strong>{' '}
+                  {clause.body}
+                </p>
+              ))}
+
               <p className="font-bold text-[#5c1d05] pt-1">
-                वरील सर्व अटी, नियम व मजकूर मला पूर्णपणे मान्य असून, मी स्वखुशीने व कोणत्याही दबावाशिवाय हे प्रतिज्ञापत्र लिहून देत आहे.
+                वरील सर्व अटी, नियम व मजकूर मला पूर्णपणे मान्य असून, मी हे हमीपत्र स्वखुशीने व कोणत्याही दबावाशिवाय लिहून देत आहे.
               </p>
+
+              <div className="pt-2 border-t border-dashed border-[#edc69f] grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs sm:text-sm text-[#431407]">
+                <div>
+                  स्वाक्षरी: <strong className="font-semibold">{formData.signatureUrl ? '[✓ स्वाक्षरी अपलोड/नोंदवली आहे]' : '____________________'}</strong>
+                </div>
+                <div>
+                  नाव: <strong>{formData.fullName?.trim() || '____________________'}</strong>
+                </div>
+                <div>
+                  पद: <strong>{formData.targetPost?.trim() || '____________________'}</strong>
+                </div>
+                <div>
+                  कार्यकारिणी:{' '}
+                  <strong>
+                    {formData.targetLevel === 'विभागीय कार्यकारिणी' && formData.division
+                      ? `${formData.targetLevel} (${formData.division})`
+                      : formData.targetLevel === 'जिल्हा कार्यकारिणी' && (formData.targetDistrict || formData.district)
+                      ? `${formData.targetLevel} (${formData.targetDistrict || formData.district})`
+                      : formData.targetLevel === 'इतर कक्ष कार्यकारिणी' && formData.targetWing
+                      ? `${formData.targetLevel} (${formData.targetWing})`
+                      : formData.targetLevel || '____________________'}
+                  </strong>
+                </div>
+                <div>
+                  आजीवन सभासद क्रमांक:{' '}
+                  <strong className="font-mono">
+                    {formData.isLifeMember ? (formData.lifeMemberNo?.trim() || 'होय') : '____________________'}
+                  </strong>
+                </div>
+                <div>
+                  मोबाईल क्रमांक: <strong className="font-mono">{formData.mobile?.trim() || '____________________'}</strong>
+                </div>
+                <div>
+                  ठिकाण: <strong>{formData.submissionPlace?.trim() || formData.village?.trim() || '____________________'}</strong>
+                </div>
+                <div>
+                  दिनांक: <strong className="font-mono">{formData.submissionDate?.trim() || '____________________'}</strong>
+                </div>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
