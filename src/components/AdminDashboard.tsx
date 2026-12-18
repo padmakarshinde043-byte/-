@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { User as FirebaseUser } from 'firebase/auth';
 import * as XLSX from 'xlsx';
 import { ApplicationFormData, AdminUser } from '../types/index';
 import {
@@ -13,22 +12,8 @@ import {
   summarizeApplications,
 } from '../utils/logic';
 import {
-  initGoogleAuth,
-  googleSignIn,
-  googleSignOut,
-  getAccessToken,
-  createAndPopulateGoogleSheet,
-  updateExistingGoogleSheet,
-  subscribeToFirebaseUser,
-  signInAdminWithGoogle,
-  isAllowedAdminEmail,
-  SheetSyncResult,
-} from '../utils/googleSheets';
-import {
   fetchApplicationsFromFirestore,
   deleteApplicationsFromFirestore,
-  getStoredSheetConfig,
-  saveStoredSheetConfig,
 } from '../utils/firestoreService';
 import { FormPrintReplica } from './FormPrintReplica';
 import {
@@ -43,10 +28,8 @@ import {
   Building2,
   Share2,
   Check,
-  ExternalLink,
   AlertCircle,
   CheckCircle2,
-  Sheet,
   X,
   RefreshCw,
   Trash2,
@@ -78,23 +61,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [selectedWing, setSelectedWing] = useState('all');
   const [selectedLevel, setSelectedLevel] = useState<string>('all');
 
-  const [googleUser, setGoogleUser] = useState<FirebaseUser | null>(null);
-  const [needsGoogleAuth, setNeedsGoogleAuth] = useState(true);
-  const [isGoogleLoggingIn, setIsGoogleLoggingIn] = useState(false);
-  const [sheetConfig, setSheetConfig] = useState<SheetSyncResult | null>(() =>
-    getStoredSheetConfig()
-  );
-  const [isSyncingSheet, setIsSyncingSheet] = useState(false);
-  const [sheetMessage, setSheetMessage] = useState<{
-    type: 'success' | 'error';
-    text: string;
-  } | null>(null);
-  const [pendingSheetAction, setPendingSheetAction] = useState<
-    'create' | 'update' | null
-  >(null);
-
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [firebaseAdminUser, setFirebaseAdminUser] = useState<FirebaseUser | null>(null);
   const [pendingDeleteIds, setPendingDeleteIds] = useState<string[] | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteErrorInModal, setDeleteErrorInModal] = useState('');
@@ -127,26 +94,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   useEffect(() => {
     loadApplications(false);
-
-    const unsubAuth = initGoogleAuth(
-      (fbUser) => {
-        setGoogleUser(fbUser);
-        setNeedsGoogleAuth(false);
-      },
-      () => {
-        setGoogleUser(null);
-        setNeedsGoogleAuth(true);
-      }
-    );
-
-    const unsubFirebaseUser = subscribeToFirebaseUser((fbUser) => {
-      setFirebaseAdminUser(fbUser);
-    });
-
-    return () => {
-      unsubAuth();
-      unsubFirebaseUser();
-    };
   }, []);
 
   const filteredApps = applications.filter((app) => {
@@ -205,12 +152,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
   };
 
-  const isVerifiedAdminAuth = Boolean(
-    firebaseAdminUser &&
-      firebaseAdminUser.emailVerified &&
-      isAllowedAdminEmail(firebaseAdminUser.email)
-  );
-
   const openDeleteModal = (ids: string[]) => {
     const clean = Array.from(new Set(ids.filter(Boolean)));
     if (clean.length === 0) return;
@@ -225,10 +166,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setDeleteMessage(null);
 
     try {
-      if (!isVerifiedAdminAuth) {
-        await signInAdminWithGoogle();
-      }
-
       const deletedIds = await deleteApplicationsFromFirestore(pendingDeleteIds);
       const deletedSet = new Set(deletedIds);
 
@@ -245,15 +182,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         type: 'success',
         text: `${deletedIds.length} अर्ज यशस्वीरित्या डिलीट केले आहेत.`,
       });
-    } catch (err: any) {
-      const rawMsg = err?.message || '';
+    } catch (err: unknown) {
+      const rawMsg = err instanceof Error ? err.message : '';
       let friendlyMsg = 'अर्ज डिलीट करताना अडचण आली. कृपया पुन्हा प्रयत्न करा.';
-      if (rawMsg.includes('केवळ अधिकृत')) {
-        friendlyMsg = rawMsg;
-      } else if (rawMsg.includes('popup-closed-by-user')) {
-        friendlyMsg = 'Google सत्यापन पूर्ण न झाल्यामुळे अर्ज डिलीट केले नाहीत.';
-      } else if (rawMsg.includes('Missing or insufficient permissions')) {
-        friendlyMsg = 'डिलीट करण्याची परवानगी नाही. कृपया अधिकृत प्रशासक Google खात्याने साइन इन करा.';
+      if (rawMsg.includes('Missing or insufficient permissions')) {
+        friendlyMsg = 'डिलीट करताना डेटाबेस परवानगी त्रुटी आली. कृपया पुन्हा प्रयत्न करा.';
       }
       setDeleteErrorInModal(friendlyMsg);
     } finally {
@@ -338,78 +271,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
   };
 
-  const handleGoogleLogin = async () => {
-    setIsGoogleLoggingIn(true);
-    setSheetMessage(null);
-    try {
-      const result = await googleSignIn();
-      setGoogleUser(result.user);
-      setNeedsGoogleAuth(false);
-    } catch (err: any) {
-      setSheetMessage({
-        type: 'error',
-        text: err?.message || 'Google लॉगिन अयशस्वी झाले. कृपया पुन्हा प्रयत्न करा.',
-      });
-    } finally {
-      setIsGoogleLoggingIn(false);
-    }
-  };
-
-  const handleGoogleLogout = async () => {
-    await googleSignOut();
-    setGoogleUser(null);
-    setNeedsGoogleAuth(true);
-    setSheetMessage(null);
+  const handleAdminLogout = () => {
     onLogout();
-  };
-
-  const executeConfirmedSheetSync = async () => {
-    const action = pendingSheetAction;
-    if (!action) return;
-    setPendingSheetAction(null);
-
-    const token = await getAccessToken();
-    if (!token) {
-      setNeedsGoogleAuth(true);
-      setSheetMessage({
-        type: 'error',
-        text: 'कृपया प्रथम Sign in with Google वर क्लिक करून Google खात्यात प्रवेश करा.',
-      });
-      return;
-    }
-
-    setIsSyncingSheet(true);
-    setSheetMessage(null);
-
-    try {
-      let result: SheetSyncResult;
-      if (action === 'update' && sheetConfig?.spreadsheetId) {
-        result = await updateExistingGoogleSheet(
-          token,
-          sheetConfig.spreadsheetId,
-          applications
-        );
-      } else {
-        result = await createAndPopulateGoogleSheet(token, applications);
-      }
-
-      setSheetConfig(result);
-      saveStoredSheetConfig(result);
-
-      setSheetMessage({
-        type: 'success',
-        text: `${result.syncedCount} अर्जांची संपूर्ण माहिती Google Sheet मध्ये यशस्वीरित्या सेव्ह झाली आहे.`,
-      });
-    } catch (err: any) {
-      const msg =
-        err?.message || 'Google Sheet मध्ये माहिती जमा करताना त्रुटी आली.';
-      if (msg.includes('Sign in') || msg.includes('कालबाह्य')) {
-        setNeedsGoogleAuth(true);
-      }
-      setSheetMessage({ type: 'error', text: msg });
-    } finally {
-      setIsSyncingSheet(false);
-    }
   };
 
   return (
@@ -466,7 +329,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <button
               type="button"
-              onClick={handleGoogleLogout}
+              onClick={handleAdminLogout}
               className="inline-flex items-center gap-1 px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
@@ -477,150 +340,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       </nav>
 
       <div className="no-print max-w-7xl mx-auto px-4 py-6 space-y-6">
-        {/* Google Sheets Sync Panel */}
-        <section
-          aria-label="Google Sheet माहिती जोडणी"
-          className="bg-white rounded-xl border border-[#e9bd92] p-4 sm:p-5 shadow-2xs space-y-4"
-        >
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <h2 className="text-base sm:text-lg font-bold text-[#5c1d05] flex items-center gap-2">
-                <Sheet className="w-5 h-5 text-emerald-600" />
-                Google Sheet वर सर्व अर्जांची माहिती जमा करा
-              </h2>
-              <p className="text-xs sm:text-sm text-[#7c2d12] font-medium">
-                सर्व प्राप्त अर्जांची संपूर्ण माहिती थेट आपल्या Google Sheet मध्ये जतन व अद्ययावत करा.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              {needsGoogleAuth || !googleUser ? (
-                <button
-                  type="button"
-                  onClick={handleGoogleLogin}
-                  disabled={isGoogleLoggingIn}
-                  className="gsi-material-button inline-flex items-center justify-center bg-white hover:bg-slate-50 active:bg-slate-100 text-[#1f1f1f] border border-[#747775] rounded-md px-3.5 py-2 text-sm font-medium shadow-2xs transition-colors cursor-pointer disabled:opacity-60"
-                >
-                  <div className="gsi-material-button-content-wrapper flex items-center gap-2.5">
-                    <div className="gsi-material-button-icon w-5 h-5 flex items-center justify-center">
-                      <svg
-                        version="1.1"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 48 48"
-                        className="w-5 h-5 block"
-                      >
-                        <path
-                          fill="#EA4335"
-                          d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
-                        />
-                        <path
-                          fill="#4285F4"
-                          d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
-                        />
-                        <path
-                          fill="#FBBC05"
-                          d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
-                        />
-                        <path
-                          fill="#34A853"
-                          d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
-                        />
-                        <path fill="none" d="M0 0h48v48H0z" />
-                      </svg>
-                    </div>
-                    <span className="gsi-material-button-contents font-medium">
-                      {isGoogleLoggingIn ? 'साइन इन सुरू आहे...' : 'Sign in with Google'}
-                    </span>
-                  </div>
-                </button>
-              ) : (
-                <>
-                  <div className="text-xs bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg text-emerald-800 font-semibold">
-                    Google Sheet जोडणी सज्ज
-                  </div>
-
-                  {sheetConfig?.spreadsheetId ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => setPendingSheetAction('update')}
-                        disabled={isSyncingSheet}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 bhagwa-texture-deep hover:brightness-95 text-white rounded-lg text-xs sm:text-sm font-bold shadow-xs transition-all cursor-pointer disabled:opacity-60 border border-[#9a3412]"
-                      >
-                        <RefreshCw
-                          className={`w-4 h-4 ${isSyncingSheet ? 'animate-spin' : ''}`}
-                        />
-                        Google Sheet अपडेट करा
-                      </button>
-
-                      <a
-                        href={sheetConfig.spreadsheetUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs sm:text-sm font-bold shadow-xs transition-colors"
-                      >
-                        <ExternalLink className="w-4 h-4" />
-                        Google Sheet पहा
-                      </a>
-
-                      <button
-                        type="button"
-                        onClick={() => setPendingSheetAction('create')}
-                        disabled={isSyncingSheet}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#fff4e6] hover:bg-[#ffe8cf] text-[#7c2d12] border border-[#df9c5c] rounded-lg text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
-                      >
-                        नवीन Sheet तयार करा
-                      </button>
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setPendingSheetAction('create')}
-                      disabled={isSyncingSheet}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 bhagwa-texture-deep hover:brightness-95 text-white rounded-lg text-xs sm:text-sm font-bold shadow-xs transition-all cursor-pointer disabled:opacity-60 border border-[#9a3412]"
-                    >
-                      <Sheet className="w-4 h-4" />
-                      Google Sheet तयार करा व माहिती जमा करा
-                    </button>
-                  )}
-                </>
-              )}
-            </div>
-          </div>
-
-          {sheetConfig?.spreadsheetUrl && (
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs bhagwa-texture-soft border border-[#e9bd92] rounded-lg px-3.5 py-2 text-[#5c1d05]">
-              <div>
-                जोडलेले Google Sheet:{' '}
-                <strong className="font-bold">{sheetConfig.sheetTitle}</strong> | जमा केलेले अर्ज:{' '}
-                <strong className="font-mono">{sheetConfig.syncedCount}</strong>
-              </div>
-              {sheetConfig.lastSyncedAt && (
-                <div className="text-[#7c2d12] font-medium">
-                  अखेरचे अपडेट:{' '}
-                  {new Date(sheetConfig.lastSyncedAt).toLocaleString('en-IN')}
-                </div>
-              )}
-            </div>
-          )}
-
-          {sheetMessage && (
-            <div
-              className={`flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm font-semibold border ${
-                sheetMessage.type === 'success'
-                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                  : 'bg-rose-50 border-rose-200 text-rose-800'
-              }`}
-            >
-              {sheetMessage.type === 'success' ? (
-                <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
-              ) : (
-                <AlertCircle className="w-4 h-4 flex-shrink-0" />
-              )}
-              <span>{sheetMessage.text}</span>
-            </div>
-          )}
-        </section>
 
         {/* 4 कार्यकारिणी विभाग व एकूण अर्ज गोषवारा */}
         <section
@@ -1032,64 +751,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       </div>
 
-      {/* Confirmation Modal */}
-      {pendingSheetAction && (
-        <div className="no-print fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#291003]/60 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 border-2 border-[#c2410c] shadow-2xl space-y-4">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-full bhagwa-texture-medium text-[#7c2d12] flex items-center justify-center flex-shrink-0 border border-[#df9c5c]">
-                  <Sheet className="w-5 h-5" />
-                </div>
-                <h3 className="text-lg font-bold text-[#5c1d05]">
-                  Google Sheet मध्ये माहिती जमा करायची का?
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPendingSheetAction(null)}
-                aria-label="बंद करा"
-                className="text-[#8c5a3c] hover:text-[#431407] p-1 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="bhagwa-texture-soft border border-[#e9bd92] rounded-xl p-3.5 text-sm text-[#431407] space-y-1.5">
-              {pendingSheetAction === 'update' && sheetConfig ? (
-                <p>
-                  सध्याच्या जोडलेल्या Google Sheet मध्ये{' '}
-                  <strong>{applications.length}</strong> अर्जांची संपूर्ण माहिती अद्ययावत केली जाईल आणि जुन्या नोंदी नव्या माहितीने बदलल्या जातील.
-                </p>
-              ) : (
-                <p>
-                  आपल्या Google खात्यात{' '}
-                  <strong>मराठा सेवा संघ - पदाधिकारी अर्ज 2026</strong> नावाचे नवीन Google Sheet तयार करून त्यामध्ये{' '}
-                  <strong>{applications.length}</strong> अर्जांची संपूर्ण माहिती जमा केली जाईल.
-                </p>
-              )}
-            </div>
-
-            <div className="flex items-center justify-end gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick={() => setPendingSheetAction(null)}
-                className="px-4 py-2 bg-[#fff4e6] hover:bg-[#ffe8cf] text-[#5c1d05] rounded-lg text-sm font-semibold transition-colors cursor-pointer"
-              >
-                रद्द करा
-              </button>
-              <button
-                type="button"
-                onClick={executeConfirmedSheetSync}
-                className="px-4 py-2 bhagwa-texture-deep hover:brightness-95 text-white rounded-lg text-sm font-bold shadow-xs transition-all cursor-pointer border border-[#9a3412]"
-              >
-                होय, माहिती सेव्ह करा
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Delete Confirmation Modal */}
       {pendingDeleteIds && pendingDeleteIds.length > 0 && (
         <div className="no-print fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#291003]/65 backdrop-blur-xs">
@@ -1126,7 +787,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <ul className="text-xs text-[#431407] space-y-1 max-h-32 overflow-y-auto border-t border-rose-200 pt-2">
                   {pendingDeleteApps.slice(0, 5).map((item) => (
                     <li key={item.id} className="truncate font-medium">
-                      • {item.fullName} (<span className="font-mono">{item.id}</span>)
+                      • {item.fullName} - {item.targetPost} (<span className="font-mono">{item.id}</span>)
                     </li>
                   ))}
                   {pendingDeleteApps.length > 5 && (
@@ -1137,13 +798,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </ul>
               )}
             </div>
-
-            {!isVerifiedAdminAuth && (
-              <div className="bg-[#fff7ec] border border-[#df9c5c] rounded-xl p-3 text-xs text-[#5c1d05] font-medium">
-                सुरक्षेसाठी अर्ज डिलीट करण्यापूर्वी अधिकृत प्रशासक Google खात्याचे (
-                <strong className="font-mono">padmakarshinde043@gmail.com</strong>) सत्यापन आवश्यक आहे.
-              </div>
-            )}
 
             {deleteErrorInModal && (
               <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg text-xs font-semibold flex items-start gap-2">
@@ -1171,11 +825,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-sm font-bold shadow-xs transition-colors cursor-pointer disabled:opacity-60 inline-flex items-center gap-1.5"
               >
                 <Trash2 className="w-4 h-4" />
-                {isDeleting
-                  ? 'डिलीट होत आहे...'
-                  : isVerifiedAdminAuth
-                  ? 'होय, कायमचे डिलीट करा'
-                  : 'Google ने सत्यापित करून डिलीट करा'}
+                {isDeleting ? 'डिलीट होत आहे...' : 'होय, कायमचे डिलीट करा'}
               </button>
             </div>
           </div>

@@ -12,12 +12,10 @@ import {
 } from 'firebase/firestore';
 import { ApplicationFormData, FamilyMember } from '../types/index';
 import { db, handleFirestoreError, OperationType } from './firebase';
-import { calculateAge } from './logic';
-import { SheetSyncResult } from './googleSheets';
+import { calculateAge, normalizeDigitsToAscii } from './logic';
 
 const APPLICATIONS_COLLECTION = 'applications';
 const APPS_CACHE_KEY = 'mss_cached_applications_v1';
-const SHEET_CONFIG_STORAGE_KEY = 'mss_google_sheet_config_v1';
 
 let memoryApplicationsCache: ApplicationFormData[] | null = null;
 let memoryCacheTimestamp: number | null = null;
@@ -27,10 +25,22 @@ function trimToMax(val: unknown, maxLen: number): string {
   return val.trim().slice(0, maxLen);
 }
 
-function generateClientApplicationId(): string {
+function safeDataUrl(val: unknown, maxLen = 250000): string {
+  if (typeof val !== 'string') return '';
+  const trimmed = val.trim();
+  if (!trimmed) return '';
+  if (trimmed.length > maxLen) {
+    throw new Error('IMAGE_SIZE_EXCEEDED');
+  }
+  return trimmed;
+}
+
+function generateClientApplicationId(postIndex = 0): string {
   const randomDigits = Math.floor(100000 + Math.random() * 900000);
   const suffix = Date.now().toString(36).slice(-3).toUpperCase();
-  return `MSS-2026-${randomDigits}${suffix}`;
+  return postIndex > 0
+    ? `MSS-2026-${randomDigits}${suffix}-${postIndex + 1}`
+    : `MSS-2026-${randomDigits}${suffix}`;
 }
 
 function sanitizeFamilyMembers(
@@ -86,18 +96,27 @@ function readLocalApplicationsCache(): {
   return null;
 }
 
-export async function submitApplicationToFirestore(
-  formData: ApplicationFormData
-): Promise<ApplicationFormData> {
-  const id = generateClientApplicationId();
-  const path = `${APPLICATIONS_COLLECTION}/${id}`;
-
+function buildApplicationPayload(
+  id: string,
+  formData: ApplicationFormData,
+  postName: string
+) {
   const parsedAge =
     typeof formData.age === 'number' && !Number.isNaN(formData.age)
       ? Math.max(0, Math.min(120, Math.round(formData.age)))
       : calculateAge(formData.dob);
 
-  const cleanedMobile = String(formData.mobile || '')
+  const cleanedMobile = normalizeDigitsToAscii(String(formData.mobile || ''))
+    .replace(/\D/g, '')
+    .slice(0, 10);
+
+  const cleanedAlternate = normalizeDigitsToAscii(
+    String(formData.alternateMobile || '')
+  )
+    .replace(/\D/g, '')
+    .slice(0, 15);
+
+  const cleanedPincode = normalizeDigitsToAscii(String(formData.pincode || ''))
     .replace(/\D/g, '')
     .slice(0, 10);
 
@@ -108,15 +127,14 @@ export async function submitApplicationToFirestore(
     targetLevel: formData.targetLevel,
     division: trimToMax(formData.division, 100),
     targetDistrict: trimToMax(formData.targetDistrict, 100),
-    targetWing:
-      trimToMax(formData.targetWing, 150) || 'जिजाऊ ब्रिगेड',
-    targetPost: trimToMax(formData.targetPost, 80),
+    targetWing: trimToMax(formData.targetWing, 150) || 'जिजाऊ ब्रिगेड',
+    targetPost: trimToMax(postName, 80),
     fullName: trimToMax(formData.fullName, 150),
     gender: formData.gender,
     dob: trimToMax(formData.dob, 30),
     age: parsedAge,
     mobile: cleanedMobile,
-    alternateMobile: trimToMax(formData.alternateMobile, 15),
+    alternateMobile: cleanedAlternate,
     email: trimToMax(formData.email, 150),
     houseNo: trimToMax(formData.houseNo, 120),
     street: trimToMax(formData.street, 150),
@@ -124,7 +142,7 @@ export async function submitApplicationToFirestore(
     post: trimToMax(formData.post, 120),
     taluka: trimToMax(formData.taluka, 120),
     district: trimToMax(formData.district, 100),
-    pincode: trimToMax(formData.pincode, 10),
+    pincode: cleanedPincode,
     occupationType: trimToMax(formData.occupationType, 60),
     designationOrBusiness: trimToMax(formData.designationOrBusiness, 180),
     isLifeMember: Boolean(formData.isLifeMember),
@@ -140,8 +158,8 @@ export async function submitApplicationToFirestore(
         : null,
     fundingPlan: trimToMax(formData.fundingPlan, 2000),
     familyMembers: sanitizedMembers,
-    photoUrl: trimToMax(formData.photoUrl, 250000),
-    signatureUrl: trimToMax(formData.signatureUrl, 250000),
+    photoUrl: safeDataUrl(formData.photoUrl, 250000),
+    signatureUrl: safeDataUrl(formData.signatureUrl, 250000),
     previousPosts: trimToMax(formData.previousPosts, 2000),
     currentWorkInitiatives: trimToMax(formData.currentWorkInitiatives, 2000),
     futureActionPlan: trimToMax(formData.futureActionPlan, 2000),
@@ -154,26 +172,87 @@ export async function submitApplicationToFirestore(
     createdAt: serverTimestamp(),
   };
 
-  try {
-    await setDoc(doc(db, APPLICATIONS_COLLECTION, id), payload);
-    const createdItem: ApplicationFormData = {
-      ...formData,
-      id,
-      age: parsedAge,
-      mobile: cleanedMobile,
-      familyMembers: sanitizedMembers,
-      createdAt: new Date().toISOString(),
-    };
+  const createdItem: ApplicationFormData = {
+    ...formData,
+    targetPosts: undefined,
+    targetPost: payload.targetPost,
+    id,
+    age: parsedAge,
+    mobile: cleanedMobile,
+    alternateMobile: cleanedAlternate,
+    pincode: cleanedPincode,
+    familyMembers: sanitizedMembers,
+    createdAt: new Date().toISOString(),
+  };
 
+  return { payload, createdItem };
+}
+
+export async function submitMultipleApplicationsToFirestore(
+  formData: ApplicationFormData
+): Promise<ApplicationFormData[]> {
+  const rawPosts =
+    Array.isArray(formData.targetPosts) && formData.targetPosts.length > 0
+      ? formData.targetPosts
+      : [formData.targetPost];
+  const uniquePosts = Array.from(
+    new Set(rawPosts.map((p) => (typeof p === 'string' ? p.trim() : '')).filter(Boolean))
+  );
+
+  const postsToSubmit = uniquePosts.length > 0 ? uniquePosts : ['अध्यक्ष'];
+
+  if (postsToSubmit.length === 1) {
+    const id = generateClientApplicationId(0);
+    const path = `${APPLICATIONS_COLLECTION}/${id}`;
+    const { payload, createdItem } = buildApplicationPayload(
+      id,
+      formData,
+      postsToSubmit[0]
+    );
+    try {
+      await setDoc(doc(db, APPLICATIONS_COLLECTION, id), payload);
+      const existing = readLocalApplicationsCache();
+      if (existing) {
+        writeLocalApplicationsCache([createdItem, ...existing.apps]);
+      }
+      return [createdItem];
+    } catch (error) {
+      handleFirestoreError(error, OperationType.CREATE, path);
+    }
+  }
+
+  const batch = writeBatch(db);
+  const createdItems: ApplicationFormData[] = [];
+
+  postsToSubmit.forEach((postName, index) => {
+    const id = generateClientApplicationId(index);
+    const { payload, createdItem } = buildApplicationPayload(
+      id,
+      formData,
+      postName
+    );
+    batch.set(doc(db, APPLICATIONS_COLLECTION, id), payload);
+    createdItems.push(createdItem);
+  });
+
+  const batchPath = `${APPLICATIONS_COLLECTION} (${createdItems.length} posts)`;
+  try {
+    await batch.commit();
     const existing = readLocalApplicationsCache();
     if (existing) {
-      writeLocalApplicationsCache([createdItem, ...existing.apps]);
+      writeLocalApplicationsCache([...createdItems, ...existing.apps]);
     }
-
-    return createdItem;
+    return createdItems;
   } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, path);
+    handleFirestoreError(error, OperationType.CREATE, batchPath);
   }
+}
+
+export async function submitApplicationToFirestore(
+  formData: ApplicationFormData
+): Promise<ApplicationFormData> {
+  const [first] = await submitMultipleApplicationsToFirestore(formData);
+  return first;
 }
 
 function mapDocToApplication(
@@ -275,22 +354,4 @@ export async function deleteApplicationsFromFirestore(
   }
 
   return validIds;
-}
-
-export function getStoredSheetConfig(): SheetSyncResult | null {
-  try {
-    const raw = localStorage.getItem(SHEET_CONFIG_STORAGE_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw) as SheetSyncResult;
-  } catch {
-    return null;
-  }
-}
-
-export function saveStoredSheetConfig(config: SheetSyncResult): void {
-  try {
-    localStorage.setItem(SHEET_CONFIG_STORAGE_KEY, JSON.stringify(config));
-  } catch {
-    // Ignore localStorage failure
-  }
 }

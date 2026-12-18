@@ -84,13 +84,32 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({ signatureUrl, onChan
     ctx.stroke();
   };
 
+  const exportCompactCanvas = (sourceCanvas: HTMLCanvasElement): string => {
+    const outCanvas = document.createElement('canvas');
+    const MAX_WIDTH = 450;
+    const scale = Math.min(MAX_WIDTH / Math.max(1, sourceCanvas.width), 1);
+    outCanvas.width = Math.max(1, Math.round(sourceCanvas.width * scale));
+    outCanvas.height = Math.max(1, Math.round(sourceCanvas.height * scale));
+    const outCtx = outCanvas.getContext('2d');
+    if (!outCtx) {
+      return sourceCanvas.toDataURL('image/jpeg', 0.8);
+    }
+    outCtx.fillStyle = '#ffffff';
+    outCtx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+    outCtx.drawImage(sourceCanvas, 0, 0, outCanvas.width, outCanvas.height);
+    let url = outCanvas.toDataURL('image/jpeg', 0.82);
+    if (url.length > 200000) {
+      url = outCanvas.toDataURL('image/jpeg', 0.55);
+    }
+    return url;
+  };
+
   const stopDrawing = () => {
     if (!isDrawing) return;
     setIsDrawing(false);
     const canvas = canvasRef.current;
     if (canvas) {
-      const dataUrl = canvas.toDataURL('image/png');
-      onChange(dataUrl);
+      onChange(exportCompactCanvas(canvas));
     }
   };
 
@@ -127,7 +146,11 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({ signatureUrl, onChan
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          onChange(canvas.toDataURL('image/jpeg', 0.85));
+          let url = canvas.toDataURL('image/jpeg', 0.8);
+          if (url.length > 200000) {
+            url = canvas.toDataURL('image/jpeg', 0.55);
+          }
+          onChange(url);
         }
       };
       img.src = event.target?.result as string;

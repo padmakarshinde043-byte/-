@@ -16,7 +16,7 @@ import {
   PLEDGE_PART_2_CLAUSES,
 } from '../utils/constants';
 import { calculateAge, validateApplication } from '../utils/logic';
-import { submitApplicationToFirestore } from '../utils/firestoreService';
+import { submitMultipleApplicationsToFirestore } from '../utils/firestoreService';
 import { FamilyTable } from './FamilyTable';
 import { PhotoUpload } from './PhotoUpload';
 import { SignaturePad } from './SignaturePad';
@@ -34,7 +34,7 @@ import {
 } from 'lucide-react';
 
 interface ApplicationFormProps {
-  onSubmitSuccess: (application: ApplicationFormData) => void;
+  onSubmitSuccess: (applications: ApplicationFormData[]) => void;
 }
 
 const STORAGE_KEY = 'mss_application_draft_2026';
@@ -45,6 +45,7 @@ const initialFormData: ApplicationFormData = {
   targetDistrict: 'पुणे',
   targetWing: 'जिजाऊ ब्रिगेड',
   targetPost: 'अध्यक्ष',
+  targetPosts: ['अध्यक्ष'],
 
   fullName: '',
   gender: 'पुरुष',
@@ -83,12 +84,46 @@ const initialFormData: ApplicationFormData = {
   submissionPlace: '',
 };
 
+function getFriendlySubmitError(err: unknown): string {
+  const msg = err instanceof Error ? err.message : String(err || '');
+  const lower = msg.toLowerCase();
+
+  if (msg.includes('IMAGE_SIZE_EXCEEDED')) {
+    return 'अपलोड केलेला फोटो किंवा स्वाक्षरी फाईल आकाराने खूप मोठी आहे. कृपया लहान आकाराचा फोटो किंवा स्पष्ट स्वाक्षरी पुन्हा निवडा.';
+  }
+  if (lower.includes('permission-denied') || lower.includes('missing or insufficient permissions')) {
+    return 'अर्जातील काही माहिती डेटाबेसच्या नियमांशी जुळत नाही (उदा. किमान 2 अक्षरी नाव, 10 अंकी मोबाईल किंवा पूर्ण जन्मदिनांक तपासा) अथवा परवानगी त्रुटी आली आहे.';
+  }
+  if (lower.includes('resource-exhausted') || lower.includes('quota')) {
+    return 'तात्पुरती सर्व्हर मर्यादा पूर्ण झाली आहे. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.';
+  }
+  if (lower.includes('invalid-argument') || lower.includes('exceeds the maximum')) {
+    return 'काही मजकूर किंवा फोटो मर्यादेपेक्षा मोठा आहे. कृपया फोटो/स्वाक्षरी आकार कमी करून पुन्हा प्रयत्न करा.';
+  }
+  if (lower.includes('unavailable') || lower.includes('offline') || lower.includes('network')) {
+    return 'इंटरनेट कनेक्शन किंवा सर्व्हरशी संपर्क तुटला आहे. कृपया नेटवर्क तपासून पुन्हा प्रयत्न करा.';
+  }
+  return 'अर्ज जमा करताना तांत्रिक अडचण आली आहे. कृपया भरलेली सर्व माहिती तपासून पुन्हा प्रयत्न करा.';
+}
+
 export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSuccess }) => {
   const [formData, setFormData] = useState<ApplicationFormData>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        return { ...initialFormData, ...JSON.parse(saved) };
+        const parsed = JSON.parse(saved) as Partial<ApplicationFormData>;
+        const restoredPosts =
+          Array.isArray(parsed.targetPosts) && parsed.targetPosts.length > 0
+            ? parsed.targetPosts.filter(Boolean)
+            : parsed.targetPost
+            ? [parsed.targetPost]
+            : ['अध्यक्ष'];
+        return {
+          ...initialFormData,
+          ...parsed,
+          targetPosts: restoredPosts,
+          targetPost: restoredPosts[0] || '',
+        };
       }
     } catch (e) {
       console.error('Error reading draft:', e);
@@ -131,6 +166,36 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
     }
   };
 
+  const selectedPostsList: string[] =
+    Array.isArray(formData.targetPosts) && formData.targetPosts.length > 0
+      ? formData.targetPosts
+      : formData.targetPost
+      ? [formData.targetPost]
+      : [];
+
+  const toggleTargetPost = (postName: string) => {
+    setFormData((prev) => {
+      const current =
+        Array.isArray(prev.targetPosts) && prev.targetPosts.length > 0
+          ? prev.targetPosts
+          : prev.targetPost
+          ? [prev.targetPost]
+          : [];
+      const exists = current.includes(postName);
+      const nextPosts = exists
+        ? current.filter((p) => p !== postName)
+        : [...current, postName];
+      return {
+        ...prev,
+        targetPosts: nextPosts,
+        targetPost: nextPosts[0] || '',
+      };
+    });
+    if (errors.targetPost) {
+      setErrors((prev) => ({ ...prev, targetPost: '' }));
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const validation = validateApplication(formData);
@@ -149,14 +214,12 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
     setSubmitError('');
 
     try {
-      const savedApplication = await submitApplicationToFirestore(formData);
+      const savedApplications = await submitMultipleApplicationsToFirestore(formData);
       localStorage.removeItem(STORAGE_KEY);
-      onSubmitSuccess(savedApplication);
+      onSubmitSuccess(savedApplications);
     } catch (err) {
       console.error('Firestore submission failed:', err);
-      setSubmitError(
-        'अर्ज जमा करताना तांत्रिक अडचण आली आहे. कृपया इंटरनेट तपासून पुन्हा प्रयत्न करा.'
-      );
+      setSubmitError(getFriendlySubmitError(err));
     } finally {
       setIsSubmitting(false);
     }
@@ -289,22 +352,55 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
                 </div>
               )}
 
-              {/* 08. 10 Official Posts Dropdown */}
-              <div id="field-targetPost" className="space-y-1.5 sm:col-span-2">
-                <label className="block text-sm sm:text-base font-bold text-[#29150b]">
-                  08. इच्छुक पद निवडा <span className="text-rose-600">*</span>
-                </label>
-                <select
-                  value={formData.targetPost}
-                  onChange={(e) => handleInputChange('targetPost', e.target.value)}
-                  className="w-full sm:w-[28rem] px-3.5 py-2.5 rounded-lg border border-[#df9c5c] text-sm sm:text-base bg-white font-bold text-[#5c1d05] focus:outline-none focus:border-[#c2410c]"
-                >
-                  {OFFICIAL_POSTS.map((post, idx) => (
-                    <option key={post} value={post}>
-                      {idx + 1}. {post}
-                    </option>
-                  ))}
-                </select>
+              {/* 08. 10 Official Posts Multi-Select Checkboxes */}
+              <div id="field-targetPost" className="space-y-2 sm:col-span-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="block text-sm sm:text-base font-bold text-[#29150b]">
+                    08. इच्छुक पद निवडा (एकापेक्षा जास्त पदे निवडू शकता) <span className="text-rose-600">*</span>
+                  </label>
+                  {selectedPostsList.length > 0 && (
+                    <span className="text-xs bg-[#fed7aa] text-[#5c1d05] px-2.5 py-0.5 rounded-full font-bold border border-[#df9c5c]">
+                      निवडलेली पदे: {selectedPostsList.length}
+                    </span>
+                  )}
+                </div>
+
+                <p className="text-xs text-[#7c2d12] font-medium">
+                  एकापेक्षा जास्त पदांसाठी अर्ज करायचा असल्यास खालील सर्व हवी असलेली पदे निवडा; फॉर्म फक्त एकदाच भरावा लागेल आणि प्रत्येक पदाचा स्वतंत्र अर्ज नोंदवला जाईल.
+                </p>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                  {OFFICIAL_POSTS.map((post, idx) => {
+                    const checked = selectedPostsList.includes(post);
+                    return (
+                      <label
+                        key={post}
+                        className={`flex items-center gap-2 p-2.5 rounded-lg border text-xs sm:text-sm cursor-pointer transition-all ${
+                          checked
+                            ? 'bhagwa-texture-medium text-[#431407] border-[#c2410c] ring-1 ring-[#ea580c] font-bold shadow-2xs'
+                            : 'bg-white border-[#e7b587] text-[#29150b] hover:bg-[#fff7ed] font-semibold'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleTargetPost(post)}
+                          className="w-4 h-4 accent-[#c2410c] flex-shrink-0 rounded"
+                        />
+                        <span className="leading-snug">
+                          {idx + 1}. {post}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+
+                {selectedPostsList.length > 0 && (
+                  <p className="text-xs text-[#5c1d05] font-semibold bg-white/80 border border-[#edc69f] rounded-lg px-3 py-1.5">
+                    निवडलेली पदे: <span className="font-bold">{selectedPostsList.join(', ')}</span>
+                  </p>
+                )}
+
                 {errors.targetPost && (
                   <p className="text-sm text-rose-700 font-bold flex items-center gap-1">
                     <AlertCircle className="w-4 h-4" /> {errors.targetPost}
@@ -923,7 +1019,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
                 </span>{' '}
                 (तालुका/जिल्हा/विभागीय/राज्य) कार्यकारिणीवर{' '}
                 <span className="underline decoration-[#c2410c] font-bold px-1">
-                  {formData.targetPost?.trim() || '____________'}
+                  {selectedPostsList.length > 0 ? selectedPostsList.join(', ') : '____________'}
                 </span>{' '}
                 या पदावर माझी निवड झाल्यानिमित्त, या हमीपत्राद्वारे सत्य व गांभीर्यपूर्वक प्रतिज्ञा करतो/करते की:
               </p>
@@ -949,7 +1045,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
                   नाव: <strong>{formData.fullName?.trim() || '____________________'}</strong>
                 </div>
                 <div>
-                  पद: <strong>{formData.targetPost?.trim() || '____________________'}</strong>
+                  पद: <strong>{selectedPostsList.length > 0 ? selectedPostsList.join(', ') : '____________________'}</strong>
                 </div>
                 <div>
                   कार्यकारिणी:{' '}

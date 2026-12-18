@@ -41,8 +41,9 @@ export interface ApplicationFormData {
   targetDistrict?: string;  // जिल्हा कार्यकारिणी असल्यास जिल्हा
   targetWing: string;       // इतर कक्ष असल्यास 33 पैकी कक्ष
 
-  // इच्छुक पद (10 पदे)
+  // इच्छुक पद (10 पदे - एकापेक्षा जास्त निवडता येतात)
   targetPost: string;
+  targetPosts?: string[];
 
   // 01. संपूर्ण नाव
   fullName: string;

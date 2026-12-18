@@ -68,6 +68,34 @@ test('validateApplication requires division if divisional executive is selected'
   assert.ok(result.errors.division);
 });
 
+test('validateApplication supports multi-post selection and validates 2-char name and Devanagari digits', () => {
+  const multiPostValid: Partial<ApplicationFormData> = {
+    targetLevel: 'राज्य कार्यकारिणी',
+    targetWing: 'जिजाऊ ब्रिगेड',
+    targetPost: 'अध्यक्ष',
+    targetPosts: ['अध्यक्ष', 'उपाध्यक्ष'],
+    fullName: 'राजेश पाटील',
+    gender: 'पुरुष',
+    dob: '1989-03-10',
+    mobile: '९८७६५४३२१०',
+    village: 'पुणे',
+    district: 'पुणे',
+    occupationType: 'व्यवसाय',
+    agreedToTerms: true,
+  };
+  assert.equal(validateApplication(multiPostValid).isValid, true);
+
+  const singleCharName = { ...multiPostValid, fullName: 'अ' };
+  const nameResult = validateApplication(singleCharName);
+  assert.equal(nameResult.isValid, false);
+  assert.ok(nameResult.errors.fullName);
+
+  const noPosts = { ...multiPostValid, targetPost: '', targetPosts: [] };
+  const postResult = validateApplication(noPosts);
+  assert.equal(postResult.isValid, false);
+  assert.ok(postResult.errors.targetPost);
+});
+
 test('generateCsvContent prefixes UTF-8 BOM and outputs rows', () => {
   const sampleApps: ApplicationFormData[] = [
     {

@@ -27,14 +27,26 @@ export const PhotoUpload: React.FC<PhotoUploadProps> = ({ photoUrl, onChange }) 
         const canvas = document.createElement('canvas');
         const MAX_WIDTH = 320;
         const scale = Math.min(MAX_WIDTH / img.width, 1);
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
         const ctx = canvas.getContext('2d');
         if (ctx) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.75);
+          let compressedDataUrl = canvas.toDataURL('image/jpeg', 0.75);
+          if (compressedDataUrl.length > 200000) {
+            compressedDataUrl = canvas.toDataURL('image/jpeg', 0.5);
+          }
+          if (compressedDataUrl.length > 240000) {
+            setUploadError('फोटो फाईल खूप मोठी आहे. कृपया लहान आकाराचा फोटो निवडा.');
+            return;
+          }
           onChange(compressedDataUrl);
         }
+      };
+      img.onerror = () => {
+        setUploadError('हा फोटो लोड होऊ शकला नाही. कृपया दुसरा स्पष्ट फोटो निवडा.');
       };
       img.src = event.target?.result as string;
     };

@@ -52,9 +52,15 @@ export function generateApplicationId(sequenceNumber: number): string {
   return `MSS-2026-${padded}`;
 }
 
+export function normalizeDigitsToAscii(value: string): string {
+  return String(value || '').replace(/[०-९]/g, (ch) =>
+    String(ch.charCodeAt(0) - 0x0966)
+  );
+}
+
 /**
  * फॉर्म व्हॅलिडेशन (Validate application data)
- * टीप: वापरकर्त्याच्या सूचनेनुसार दरमहा रक्कम ऐच्छिक आहे (कम्पल्सरी नाही).
+ * टीप: वापरकर्त्याच्या सूचनेनुसार निधी नियोजन ऐच्छिक आहे (कम्पल्सरी नाही).
  */
 export function validateApplication(data: Partial<ApplicationFormData>): {
   isValid: boolean;
@@ -71,28 +77,38 @@ export function validateApplication(data: Partial<ApplicationFormData>): {
     errors.targetWing = 'कृपया कक्ष निवडा.';
   }
 
-  // 2. इच्छुक पद
-  if (!data.targetPost || !data.targetPost.trim()) {
-    errors.targetPost = 'कृपया इच्छुक पद निवडा.';
+  // 2. इच्छुक पदे (एक किंवा एकापेक्षा जास्त)
+  const selectedPosts =
+    Array.isArray(data.targetPosts) && data.targetPosts.length > 0
+      ? data.targetPosts.map((p) => p.trim()).filter(Boolean)
+      : data.targetPost && data.targetPost.trim()
+      ? [data.targetPost.trim()]
+      : [];
+
+  if (selectedPosts.length === 0) {
+    errors.targetPost = 'कृपया किमान एक इच्छुक पद निवडा.';
   }
 
   // 3. वैयक्तिक माहिती
-  if (!data.fullName || !data.fullName.trim()) {
+  const trimmedName = (data.fullName || '').trim();
+  if (!trimmedName) {
     errors.fullName = 'कृपया आपले संपूर्ण नाव प्रविष्ट करा.';
+  } else if (trimmedName.length < 2) {
+    errors.fullName = 'कृपया किमान 2 अक्षरांचे संपूर्ण नाव प्रविष्ट करा.';
   }
 
   if (!data.gender) {
     errors.gender = 'कृपया लिंग निवडा.';
   }
 
-  if (!data.dob) {
-    errors.dob = 'कृपया जन्म दिनांक निवडा.';
+  if (!data.dob || data.dob.trim().length < 4) {
+    errors.dob = 'कृपया अचूक जन्म दिनांक निवडा.';
   }
 
   if (!data.mobile || !data.mobile.trim()) {
     errors.mobile = 'कृपया 10 अंकी मोबाईल नंबर टाका.';
   } else {
-    const cleanedMobile = data.mobile.replace(/\D/g, '');
+    const cleanedMobile = normalizeDigitsToAscii(data.mobile).replace(/\D/g, '');
     if (cleanedMobile.length !== 10) {
       errors.mobile = 'मोबाईल नंबर अचूक 10 अंकी असावा.';
     }
@@ -121,8 +137,6 @@ export function validateApplication(data: Partial<ApplicationFormData>): {
   if (!data.agreedToTerms) {
     errors.agreedToTerms = 'मराठा सेवा संघाच्या आचार संहितेची संमती देणे आवश्यक आहे.';
   }
-
-  // टीप: monthlyContribution ऐच्छिक आहे, त्यामुळे त्यावर error नाही.
 
   return {
     isValid: Object.keys(errors).length === 0,

@@ -9,7 +9,6 @@ import { AdminLoginModal } from './components/AdminLoginModal';
 import { AdminDashboard } from './components/AdminDashboard';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ApplicationFormData, AdminUser } from './types/index';
-import { googleSignOut } from './utils/googleSheets';
 
 export default function App() {
   const [currentView, setCurrentView] = useState<'form' | 'admin'>('form');
@@ -17,7 +16,7 @@ export default function App() {
   const [showAdminLoginModal, setShowAdminLoginModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
 
-  const [submittedApp, setSubmittedApp] = useState<ApplicationFormData | null>(null);
+  const [submittedApps, setSubmittedApps] = useState<ApplicationFormData[]>([]);
   const [viewingReplicaApp, setViewingReplicaApp] = useState<ApplicationFormData | null>(null);
 
   const [adminUser, setAdminUser] = useState<AdminUser | null>(() => {
@@ -33,8 +32,8 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [currentView]);
 
-  const handleFormSubmitSuccess = (application: ApplicationFormData) => {
-    setSubmittedApp(application);
+  const handleFormSubmitSuccess = (applications: ApplicationFormData[]) => {
+    setSubmittedApps(applications);
     setShowSuccessModal(true);
   };
 
@@ -48,12 +47,7 @@ export default function App() {
     setCurrentView('admin');
   };
 
-  const handleAdminLogout = async () => {
-    try {
-      await googleSignOut();
-    } catch {
-      // Ignore if Google sign-in was not active
-    }
+  const handleAdminLogout = () => {
     setAdminUser(null);
     try {
       sessionStorage.removeItem('mss_admin_session');
@@ -109,17 +103,17 @@ export default function App() {
           onLoginSuccess={handleLoginSuccess}
         />
 
-        {showSuccessModal && submittedApp && (
+        {showSuccessModal && submittedApps.length > 0 && (
           <SuccessReceiptModal
-            application={submittedApp}
+            applications={submittedApps}
             onClose={() => setShowSuccessModal(false)}
-            onViewReplica={() => {
+            onViewReplica={(selectedApp) => {
               setShowSuccessModal(false);
-              setViewingReplicaApp(submittedApp);
+              setViewingReplicaApp(selectedApp);
             }}
             onNewApplication={() => {
               setShowSuccessModal(false);
-              setSubmittedApp(null);
+              setSubmittedApps([]);
             }}
           />
         )}
