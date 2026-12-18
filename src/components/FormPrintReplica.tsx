@@ -5,6 +5,8 @@ import { ApplicationFormData } from '../types/index';
 import {
   OFFICIAL_NOTICE,
   CODE_OF_CONDUCT_PART_1,
+  PLEDGE_PART_2_INTRO,
+  PLEDGE_PART_2_CLOSING,
   PLEDGE_PART_2_CLAUSES,
 } from '../utils/constants';
 import { Download, X, Loader2 } from 'lucide-react';
@@ -417,11 +419,6 @@ const ReplicaPageTwo: React.FC<ReplicaDocumentBodyProps> = ({
     ? 'mt-2.5 pt-2.5 border-t-2 border-[#7c2d12] flex flex-row items-end justify-between gap-4'
     : 'print-a4-row-between mt-2.5 pt-2.5 border-t-2 border-[#7c2d12] flex flex-col sm:flex-row sm:items-end justify-between gap-3';
 
-  const executiveLevelShort =
-    application.targetLevel === 'इतर कक्ष कार्यकारिणी'
-      ? application.targetWing
-      : application.targetLevel?.replace(' कार्यकारिणी', '') || '____________';
-
   const executiveFullLabel =
     application.targetLevel === 'विभागीय कार्यकारिणी' && application.division
       ? `${application.targetLevel} (${application.division})`
@@ -492,20 +489,8 @@ const ReplicaPageTwo: React.FC<ReplicaDocumentBodyProps> = ({
               <div className="font-extrabold text-[#7c2d12] text-xs border-b border-[#edc69f] pb-1 mb-1">
                 भाग 2 : हमीपत्र
               </div>
-              <p className="font-semibold">
-                मी, श्री./सौ./कु.{' '}
-                <strong className="underline">{application.fullName?.trim() || '______________________________'}</strong>
-                , राहणार{' '}
-                <strong className="underline">{application.village?.trim() || '____________________'}</strong>
-                , ता.{' '}
-                <strong className="underline">{application.taluka?.trim() || '____________'}</strong>
-                , जि.{' '}
-                <strong className="underline">{application.district?.trim() || '____________'}</strong>
-                , मराठा सेवा संघाच्या{' '}
-                <strong className="underline">{executiveLevelShort}</strong>{' '}
-                (तालुका/जिल्हा/विभागीय/राज्य) कार्यकारिणीवर{' '}
-                <strong className="underline">{application.targetPost?.trim() || '____________'}</strong>{' '}
-                या पदावर माझी निवड झाल्यानिमित्त, या हमीपत्राद्वारे सत्य व गांभीर्यपूर्वक प्रतिज्ञा करतो/करते की:
+              <p className="font-semibold indent-6">
+                {PLEDGE_PART_2_INTRO}
               </p>
 
               {PLEDGE_PART_2_CLAUSES.map((clause) => (
@@ -518,7 +503,7 @@ const ReplicaPageTwo: React.FC<ReplicaDocumentBodyProps> = ({
               ))}
 
               <p className="font-bold text-[#5c1d05] pt-0.5">
-                वरील सर्व अटी, नियम व मजकूर मला पूर्णपणे मान्य असून, मी हे हमीपत्र स्वखुशीने व कोणत्याही दबावाशिवाय लिहून देत आहे.
+                {PLEDGE_PART_2_CLOSING}
               </p>
 
               <div className="pt-1.5 mt-1 border-t border-dashed border-[#c2410c]/50 grid grid-cols-2 gap-x-4 gap-y-0.5 text-[11px] text-[#431407]">

@@ -13,6 +13,8 @@ import {
   MAHARASHTRA_DIVISIONS,
   OCCUPATION_TYPES,
   CODE_OF_CONDUCT_PART_1,
+  PLEDGE_PART_2_INTRO,
+  PLEDGE_PART_2_CLOSING,
   PLEDGE_PART_2_CLAUSES,
 } from '../utils/constants';
 import { calculateAge, validateApplication } from '../utils/logic';
@@ -994,34 +996,8 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
                 </h4>
               </div>
 
-              <p className="font-semibold text-[#29150b]">
-                मी, श्री./सौ./कु.{' '}
-                <span className="underline decoration-[#c2410c] font-bold px-1">
-                  {formData.fullName?.trim() || '______________________________'}
-                </span>
-                , राहणार{' '}
-                <span className="underline decoration-[#c2410c] font-bold px-1">
-                  {formData.village?.trim() || '____________________'}
-                </span>
-                , ता.{' '}
-                <span className="underline decoration-[#c2410c] font-bold px-1">
-                  {formData.taluka?.trim() || '____________'}
-                </span>
-                , जि.{' '}
-                <span className="underline decoration-[#c2410c] font-bold px-1">
-                  {formData.district?.trim() || '____________'}
-                </span>
-                , मराठा सेवा संघाच्या{' '}
-                <span className="underline decoration-[#c2410c] font-bold px-1">
-                  {formData.targetLevel === 'इतर कक्ष कार्यकारिणी'
-                    ? formData.targetWing
-                    : formData.targetLevel?.replace(' कार्यकारिणी', '') || '____________'}
-                </span>{' '}
-                (तालुका/जिल्हा/विभागीय/राज्य) कार्यकारिणीवर{' '}
-                <span className="underline decoration-[#c2410c] font-bold px-1">
-                  {selectedPostsList.length > 0 ? selectedPostsList.join(', ') : '____________'}
-                </span>{' '}
-                या पदावर माझी निवड झाल्यानिमित्त, या हमीपत्राद्वारे सत्य व गांभीर्यपूर्वक प्रतिज्ञा करतो/करते की:
+              <p className="font-semibold text-[#29150b] indent-6">
+                {PLEDGE_PART_2_INTRO}
               </p>
 
               {PLEDGE_PART_2_CLAUSES.map((clause) => (
@@ -1034,7 +1010,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
               ))}
 
               <p className="font-bold text-[#5c1d05] pt-1">
-                वरील सर्व अटी, नियम व मजकूर मला पूर्णपणे मान्य असून, मी हे हमीपत्र स्वखुशीने व कोणत्याही दबावाशिवाय लिहून देत आहे.
+                {PLEDGE_PART_2_CLOSING}
               </p>
 
               <div className="pt-2 border-t border-dashed border-[#edc69f] grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs sm:text-sm text-[#431407]">
