@@ -23,11 +23,12 @@ test('generateApplicationId creates formatted MSS IDs', () => {
   assert.equal(generateApplicationId(42), 'MSS-2026-0042');
 });
 
-test('validateApplication requires executive body and post selection', () => {
+test('validateApplication requires only name, post selection, and agreedToTerms', () => {
   const emptyResult = validateApplication({});
   assert.equal(emptyResult.isValid, false);
-  assert.ok(emptyResult.errors.targetLevel);
+  assert.ok(emptyResult.errors.fullName);
   assert.ok(emptyResult.errors.targetPost);
+  assert.ok(emptyResult.errors.agreedToTerms);
 });
 
 test('validateApplication passes when monthlyContribution is omitted (non-compulsory)', () => {
@@ -50,45 +51,32 @@ test('validateApplication passes when monthlyContribution is omitted (non-compul
   assert.equal(result.errors.monthlyContribution, undefined);
 });
 
-test('validateApplication requires division if divisional executive is selected', () => {
-  const divData: Partial<ApplicationFormData> = {
+test('validateApplication accepts flexible mobile formats, 1-char names, and partial optional fields', () => {
+  const flexibleData: Partial<ApplicationFormData> = {
     targetLevel: 'विभागीय कार्यकारिणी',
     targetPost: 'उपाध्यक्ष',
-    fullName: 'अमोल जाधव',
-    gender: 'पुरुष',
-    dob: '1990-01-01',
-    mobile: '9876543210',
-    village: 'पुणे',
-    district: 'पुणे',
-    occupationType: 'खाजगी सेवा',
+    fullName: 'अ',
+    mobile: '+91 ९८७६५',
+    email: 'not-an-email',
+    dob: '',
+    village: '',
     agreedToTerms: true,
   };
-  const result = validateApplication(divData);
-  assert.equal(result.isValid, false);
-  assert.ok(result.errors.division);
+  const result = validateApplication(flexibleData);
+  assert.equal(result.isValid, true);
 });
 
-test('validateApplication supports multi-post selection and validates 2-char name and Devanagari digits', () => {
+test('validateApplication supports multi-post selection and requires at least one post', () => {
   const multiPostValid: Partial<ApplicationFormData> = {
     targetLevel: 'राज्य कार्यकारिणी',
     targetWing: 'जिजाऊ ब्रिगेड',
     targetPost: 'अध्यक्ष',
     targetPosts: ['अध्यक्ष', 'उपाध्यक्ष'],
     fullName: 'राजेश पाटील',
-    gender: 'पुरुष',
-    dob: '1989-03-10',
     mobile: '९८७६५४३२१०',
-    village: 'पुणे',
-    district: 'पुणे',
-    occupationType: 'व्यवसाय',
     agreedToTerms: true,
   };
   assert.equal(validateApplication(multiPostValid).isValid, true);
-
-  const singleCharName = { ...multiPostValid, fullName: 'अ' };
-  const nameResult = validateApplication(singleCharName);
-  assert.equal(nameResult.isValid, false);
-  assert.ok(nameResult.errors.fullName);
 
   const noPosts = { ...multiPostValid, targetPost: '', targetPosts: [] };
   const postResult = validateApplication(noPosts);

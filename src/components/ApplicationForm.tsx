@@ -90,25 +90,19 @@ function getFriendlySubmitError(err: unknown): string {
   const msg = err instanceof Error ? err.message : String(err || '');
   const lower = msg.toLowerCase();
 
-  if (msg.startsWith('FIELD_VALIDATION:')) {
-    return msg.slice('FIELD_VALIDATION:'.length).trim();
-  }
-  if (msg.includes('IMAGE_SIZE_EXCEEDED')) {
-    return 'अपलोड केलेला फोटो किंवा स्वाक्षरी फाईल आकाराने खूप मोठी आहे. कृपया लहान आकाराचा फोटो किंवा स्पष्ट स्वाक्षरी पुन्हा निवडा.';
-  }
-  if (lower.includes('permission-denied') || lower.includes('missing or insufficient permissions')) {
-    return 'अर्जातील काही माहिती डेटाबेसच्या नियमांशी जुळत नाही (उदा. किमान 2 अक्षरी नाव, 10 अंकी मोबाईल, पूर्ण जन्मदिनांक किंवा दिनांक तपासा). कृपया पान रिफ्रेश करून पुन्हा प्रयत्न करा.';
-  }
   if (lower.includes('resource-exhausted') || lower.includes('quota')) {
     return 'तात्पुरती सर्व्हर मर्यादा पूर्ण झाली आहे. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.';
-  }
-  if (lower.includes('invalid-argument') || lower.includes('exceeds the maximum')) {
-    return 'काही मजकूर किंवा फोटो मर्यादेपेक्षा मोठा आहे. कृपया फोटो/स्वाक्षरी आकार कमी करून पुन्हा प्रयत्न करा.';
   }
   if (lower.includes('unavailable') || lower.includes('offline') || lower.includes('network')) {
     return 'इंटरनेट कनेक्शन किंवा सर्व्हरशी संपर्क तुटला आहे. कृपया नेटवर्क तपासून पुन्हा प्रयत्न करा.';
   }
-  return 'अर्ज जमा करताना तांत्रिक अडचण आली आहे. कृपया भरलेली सर्व माहिती तपासून पुन्हा प्रयत्न करा.';
+  if (lower.includes('exceeds the maximum') || lower.includes('invalid-argument')) {
+    return 'अर्जातील फाईल किंवा मजकूर आकार खूपच मोठा आहे. कृपया फोटो/स्वाक्षरी लहान करून पुन्हा प्रयत्न करा.';
+  }
+  if (lower.includes('permission-denied') || lower.includes('missing or insufficient permissions')) {
+    return 'सर्व्हरशी जोडणी किंवा परवानगीमध्ये मोठी तांत्रिक अडचण आली आहे. कृपया पान रिफ्रेश करून पुन्हा प्रयत्न करा.';
+  }
+  return 'अर्ज जमा करताना मोठी तांत्रिक अडचण आली आहे. कृपया इंटरनेट तपासून पुन्हा प्रयत्न करा.';
 }
 
 export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSuccess }) => {
@@ -232,7 +226,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-5 font-noto">
-      <form onSubmit={handleSubmit} className="bg-[#fffdf9] rounded-xl shadow-sm border border-[#e9bd92] overflow-hidden text-sm sm:text-base">
+      <form noValidate onSubmit={handleSubmit} className="bg-[#fffdf9] rounded-xl shadow-sm border border-[#e9bd92] overflow-hidden text-sm sm:text-base">
         {/* Form Header Title */}
         <div className="bhagwa-texture-deep text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-[#9a3412]">
           <div>
@@ -451,7 +445,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div id="field-gender" className="space-y-1.5">
                 <label className="block text-sm sm:text-base font-bold text-[#29150b]">
-                  02. लिंग <span className="text-rose-600">*</span>
+                  02. लिंग
                 </label>
                 <div className="flex gap-4 pt-2">
                   {(['पुरुष', 'स्त्री', 'इतर'] as Gender[]).map((g) => (
@@ -472,7 +466,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
 
               <div id="field-dob" className="space-y-1.5">
                 <label className="block text-sm sm:text-base font-bold text-[#29150b]">
-                  03. जन्म दिनांक <span className="text-rose-600">*</span>
+                  03. जन्म दिनांक
                 </label>
                 <input
                   type="date"
@@ -504,14 +498,14 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div id="field-mobile" className="space-y-1.5">
                 <label className="block text-sm sm:text-base font-bold text-[#29150b]">
-                  04. मोबाईल नं. <span className="text-rose-600">*</span>
+                  04. मोबाईल नं.
                 </label>
                 <input
                   type="tel"
-                  maxLength={10}
+                  maxLength={30}
                   value={formData.mobile}
                   onChange={(e) => handleInputChange('mobile', e.target.value)}
-                  placeholder="10 अंकी मोबाईल नं."
+                  placeholder="मोबाईल नं."
                   className="w-full px-3.5 py-2.5 rounded-lg border border-[#e7b587] bg-white text-[#29150b] text-sm sm:text-base font-mono font-bold focus:outline-none focus:border-[#c2410c]"
                 />
                 {errors.mobile && (
@@ -527,7 +521,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
                 </label>
                 <input
                   type="tel"
-                  maxLength={10}
+                  maxLength={30}
                   value={formData.alternateMobile || ''}
                   onChange={(e) => handleInputChange('alternateMobile', e.target.value)}
                   placeholder="पर्यायी संपर्क"
@@ -540,7 +534,8 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
                   05. ई-मेल
                 </label>
                 <input
-                  type="email"
+                  type="text"
+                  inputMode="email"
                   value={formData.email}
                   onChange={(e) => handleInputChange('email', e.target.value)}
                   placeholder="your.email@gmail.com"
@@ -590,7 +585,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
 
               <div id="field-village" className="space-y-1.5">
                 <label className="block text-sm sm:text-base font-bold text-[#29150b]">
-                  गाव / शहर <span className="text-rose-600">*</span>
+                  गाव / शहर
                 </label>
                 <input
                   type="text"
@@ -634,7 +629,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
 
               <div id="field-district" className="space-y-1.5">
                 <label className="block text-sm sm:text-base font-bold text-[#29150b]">
-                  जिल्हा <span className="text-rose-600">*</span>
+                  जिल्हा
                 </label>
                 <select
                   value={formData.district}
@@ -655,7 +650,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
                 </label>
                 <input
                   type="text"
-                  maxLength={6}
+                  maxLength={15}
                   value={formData.pincode}
                   onChange={(e) => handleInputChange('pincode', e.target.value)}
                   placeholder="उदा. 411030"
@@ -679,7 +674,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label className="block text-sm sm:text-base font-bold text-[#29150b]">
-                  व्यवसाय प्रकार <span className="text-rose-600">*</span>
+                  व्यवसाय प्रकार
                 </label>
                 <select
                   value={formData.occupationType}

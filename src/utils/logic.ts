@@ -60,7 +60,8 @@ export function normalizeDigitsToAscii(value: string): string {
 
 /**
  * फॉर्म व्हॅलिडेशन (Validate application data)
- * टीप: वापरकर्त्याच्या सूचनेनुसार निधी नियोजन ऐच्छिक आहे (कम्पल्सरी नाही).
+ * टीप: वापरकर्त्याच्या सूचनेनुसार नियमांमध्ये पूर्ण लवचिकता ठेवली आहे;
+ * केवळ नाव व हमीपत्र संमती अनिवार्य असून इतर सर्व माहिती जशी येईल तशी स्वीकारली जाते.
  */
 export function validateApplication(data: Partial<ApplicationFormData>): {
   isValid: boolean;
@@ -68,16 +69,6 @@ export function validateApplication(data: Partial<ApplicationFormData>): {
 } {
   const errors: Record<string, string> = {};
 
-  // 1. कार्यकारिणी निवड (सुरुवातीचा प्रश्न)
-  if (!data.targetLevel) {
-    errors.targetLevel = 'कृपया आपण कोणत्या कार्यकारिणीसाठी अर्ज करत आहात ते निवडा.';
-  } else if (data.targetLevel === 'विभागीय कार्यकारिणी' && !data.division) {
-    errors.division = 'कृपया विभाग निवडा.';
-  } else if (data.targetLevel === 'इतर कक्ष कार्यकारिणी' && !data.targetWing) {
-    errors.targetWing = 'कृपया कक्ष निवडा.';
-  }
-
-  // 2. इच्छुक पदे (एक किंवा एकापेक्षा जास्त)
   const selectedPosts =
     Array.isArray(data.targetPosts) && data.targetPosts.length > 0
       ? data.targetPosts.map((p) => p.trim()).filter(Boolean)
@@ -89,51 +80,11 @@ export function validateApplication(data: Partial<ApplicationFormData>): {
     errors.targetPost = 'कृपया किमान एक इच्छुक पद निवडा.';
   }
 
-  // 3. वैयक्तिक माहिती
   const trimmedName = (data.fullName || '').trim();
   if (!trimmedName) {
     errors.fullName = 'कृपया आपले संपूर्ण नाव प्रविष्ट करा.';
-  } else if (trimmedName.length < 2) {
-    errors.fullName = 'कृपया किमान 2 अक्षरांचे संपूर्ण नाव प्रविष्ट करा.';
   }
 
-  if (!data.gender) {
-    errors.gender = 'कृपया लिंग निवडा.';
-  }
-
-  if (!data.dob || data.dob.trim().length < 4) {
-    errors.dob = 'कृपया अचूक जन्म दिनांक निवडा.';
-  }
-
-  if (!data.mobile || !data.mobile.trim()) {
-    errors.mobile = 'कृपया 10 अंकी मोबाईल नंबर टाका.';
-  } else {
-    const cleanedMobile = normalizeDigitsToAscii(data.mobile).replace(/\D/g, '');
-    if (cleanedMobile.length !== 10) {
-      errors.mobile = 'मोबाईल नंबर अचूक 10 अंकी असावा.';
-    }
-  }
-
-  if (data.email && data.email.trim()) {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(data.email.trim())) {
-      errors.email = 'कृपया वैध ई-मेल पत्ता प्रविष्ट करा.';
-    }
-  }
-
-  if (!data.village || !data.village.trim()) {
-    errors.village = 'कृपया गाव / शहर प्रविष्ट करा.';
-  }
-
-  if (!data.district || !data.district.trim()) {
-    errors.district = 'कृपया जिल्हा निवडा.';
-  }
-
-  if (!data.occupationType) {
-    errors.occupationType = 'कृपया व्यवसाय निवडा.';
-  }
-
-  // हमीपत्र
   if (!data.agreedToTerms) {
     errors.agreedToTerms = 'मराठा सेवा संघाच्या आचार संहितेची संमती देणे आवश्यक आहे.';
   }

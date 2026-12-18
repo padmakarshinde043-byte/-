@@ -25,24 +25,29 @@ export const PhotoUpload: React.FC<PhotoUploadProps> = ({ photoUrl, onChange }) 
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement('canvas');
-        const MAX_WIDTH = 320;
-        const scale = Math.min(MAX_WIDTH / img.width, 1);
-        canvas.width = Math.max(1, Math.round(img.width * scale));
-        canvas.height = Math.max(1, Math.round(img.height * scale));
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
+        const widths = [320, 240, 180, 140];
+        const qualities = [0.75, 0.55, 0.35];
+        let finalUrl = '';
+        for (const maxWidth of widths) {
+          const scale = Math.min(maxWidth / Math.max(1, img.width), 1);
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext('2d');
+          if (!ctx) continue;
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          let compressedDataUrl = canvas.toDataURL('image/jpeg', 0.75);
-          if (compressedDataUrl.length > 200000) {
-            compressedDataUrl = canvas.toDataURL('image/jpeg', 0.5);
+          for (const q of qualities) {
+            const candidate = canvas.toDataURL('image/jpeg', q);
+            finalUrl = candidate;
+            if (candidate.length <= 240000) {
+              onChange(candidate);
+              return;
+            }
           }
-          if (compressedDataUrl.length > 240000) {
-            setUploadError('फोटो फाईल खूप मोठी आहे. कृपया लहान आकाराचा फोटो निवडा.');
-            return;
-          }
-          onChange(compressedDataUrl);
+        }
+        if (finalUrl) {
+          onChange(finalUrl);
         }
       };
       img.onerror = () => {

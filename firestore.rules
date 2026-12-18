@@ -33,31 +33,21 @@ service cloud.firestore {
         );
     }
 
-    function isOptionalString(data, field, maxLen) {
-      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
-    }
-
     function isValidFamilyMembers(members) {
       return members is list &&
-        members.size() <= 15 &&
+        members.size() <= 30 &&
         (
           members.size() == 0 ||
           (
             members[0] is map &&
             members[0].keys().hasOnly(['id', 'srNo', 'fullName', 'relation', 'dob', 'occupation', 'education']) &&
-            members[0].fullName is string && members[0].fullName.size() <= 150
+            (!('fullName' in members[0]) || (members[0].fullName is string && members[0].fullName.size() <= 200))
           )
         );
     }
 
     function isValidApplication(data, applicationId) {
-      return data.keys().hasAll([
-          'id', 'targetLevel', 'targetWing', 'targetPost',
-          'fullName', 'gender', 'dob', 'age', 'mobile',
-          'village', 'district', 'occupationType',
-          'isLifeMember', 'isPoliticalActive', 'familyMembers',
-          'agreedToTerms', 'submissionDate', 'createdAt'
-        ]) &&
+      return data.keys().hasAll(['id', 'fullName', 'agreedToTerms', 'createdAt']) &&
         data.keys().hasOnly([
           'id', 'targetLevel', 'division', 'targetDistrict', 'targetWing', 'targetPost',
           'fullName', 'gender', 'dob', 'age', 'mobile', 'alternateMobile', 'email',
@@ -71,50 +61,48 @@ service cloud.firestore {
           'agreedToTerms', 'submissionDate', 'submissionPlace', 'createdAt'
         ]) &&
         data.id is string && data.id == applicationId &&
-        data.id.size() >= 3 && data.id.size() <= 40 &&
+        data.id.size() >= 1 && data.id.size() <= 64 &&
         data.id.matches('^[a-zA-Z0-9_\\-]+$') &&
-        data.targetLevel is string &&
-        data.targetLevel in ['राज्य कार्यकारिणी', 'विभागीय कार्यकारिणी', 'जिल्हा कार्यकारिणी', 'इतर कक्ष कार्यकारिणी'] &&
-        data.targetLevel.size() <= 50 &&
-        isOptionalString(data, 'division', 100) &&
-        isOptionalString(data, 'targetDistrict', 100) &&
-        data.targetWing is string && data.targetWing.size() <= 150 &&
-        data.targetPost is string && data.targetPost.size() >= 1 && data.targetPost.size() <= 80 &&
-        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 150 &&
-        data.gender is string && data.gender in ['पुरुष', 'स्त्री', 'इतर'] && data.gender.size() <= 20 &&
-        data.dob is string && data.dob.size() >= 4 && data.dob.size() <= 30 &&
-        (data.age is number && data.age >= 0 && data.age <= 120) &&
-        data.mobile is string && data.mobile.size() <= 15 && data.mobile.matches('^[0-9]{10}$') &&
-        isOptionalString(data, 'alternateMobile', 15) &&
-        isOptionalString(data, 'email', 150) &&
-        isOptionalString(data, 'houseNo', 120) &&
-        isOptionalString(data, 'street', 150) &&
-        data.village is string && data.village.size() >= 1 && data.village.size() <= 120 &&
-        isOptionalString(data, 'post', 120) &&
-        isOptionalString(data, 'taluka', 120) &&
-        data.district is string && data.district.size() >= 1 && data.district.size() <= 100 &&
-        isOptionalString(data, 'pincode', 10) &&
-        data.occupationType is string && data.occupationType.size() >= 1 && data.occupationType.size() <= 60 &&
-        isOptionalString(data, 'designationOrBusiness', 180) &&
+        data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 250 &&
+        data.targetLevel is string && data.targetLevel.size() <= 100 &&
+        data.division is string && data.division.size() <= 200 &&
+        data.targetDistrict is string && data.targetDistrict.size() <= 200 &&
+        data.targetWing is string && data.targetWing.size() <= 300 &&
+        data.targetPost is string && data.targetPost.size() <= 200 &&
+        data.gender is string && data.gender.size() <= 50 &&
+        data.dob is string && data.dob.size() <= 60 &&
+        (data.age == null || (data.age is number && data.age >= 0 && data.age <= 200) || (data.age is string && data.age.size() <= 30)) &&
+        data.mobile is string && data.mobile.size() <= 40 &&
+        data.alternateMobile is string && data.alternateMobile.size() <= 40 &&
+        data.email is string && data.email.size() <= 250 &&
+        data.houseNo is string && data.houseNo.size() <= 250 &&
+        data.street is string && data.street.size() <= 250 &&
+        data.village is string && data.village.size() <= 250 &&
+        data.post is string && data.post.size() <= 200 &&
+        data.taluka is string && data.taluka.size() <= 200 &&
+        data.district is string && data.district.size() <= 200 &&
+        data.pincode is string && data.pincode.size() <= 30 &&
+        data.occupationType is string && data.occupationType.size() <= 150 &&
+        data.designationOrBusiness is string && data.designationOrBusiness.size() <= 300 &&
         data.isLifeMember is bool &&
-        isOptionalString(data, 'lifeMemberSince', 30) &&
-        isOptionalString(data, 'lifeMemberNo', 50) &&
+        data.lifeMemberSince is string && data.lifeMemberSince.size() <= 60 &&
+        data.lifeMemberNo is string && data.lifeMemberNo.size() <= 100 &&
         data.isPoliticalActive is bool &&
-        isOptionalString(data, 'politicalParty', 120) &&
-        isOptionalString(data, 'politicalDesignation', 120) &&
-        (!('monthlyContribution' in data) || data.monthlyContribution == null || (data.monthlyContribution is number && data.monthlyContribution >= 0 && data.monthlyContribution <= 1000000)) &&
-        (!('paymentFrequency' in data) || data.paymentFrequency == null || (data.paymentFrequency is string && data.paymentFrequency in ['सहामाही', 'वार्षिक'] && data.paymentFrequency.size() <= 30)) &&
-        isOptionalString(data, 'fundingPlan', 2000) &&
+        data.politicalParty is string && data.politicalParty.size() <= 200 &&
+        data.politicalDesignation is string && data.politicalDesignation.size() <= 200 &&
+        (data.monthlyContribution == null || (data.monthlyContribution is number && data.monthlyContribution >= 0 && data.monthlyContribution <= 100000000)) &&
+        (!('paymentFrequency' in data) || data.paymentFrequency == null || (data.paymentFrequency is string && data.paymentFrequency.size() <= 50)) &&
+        data.fundingPlan is string && data.fundingPlan.size() <= 5000 &&
         isValidFamilyMembers(data.familyMembers) &&
-        isOptionalString(data, 'photoUrl', 400000) &&
-        isOptionalString(data, 'signatureUrl', 400000) &&
-        isOptionalString(data, 'previousPosts', 2000) &&
-        isOptionalString(data, 'currentWorkInitiatives', 2000) &&
-        isOptionalString(data, 'futureActionPlan', 2000) &&
-        isOptionalString(data, 'fundraisingPlan', 2000) &&
+        data.photoUrl is string && data.photoUrl.size() <= 450000 &&
+        data.signatureUrl is string && data.signatureUrl.size() <= 450000 &&
+        data.previousPosts is string && data.previousPosts.size() <= 5000 &&
+        data.currentWorkInitiatives is string && data.currentWorkInitiatives.size() <= 5000 &&
+        data.futureActionPlan is string && data.futureActionPlan.size() <= 5000 &&
+        data.fundraisingPlan is string && data.fundraisingPlan.size() <= 5000 &&
         data.agreedToTerms is bool && data.agreedToTerms == true &&
-        data.submissionDate is string && data.submissionDate.size() >= 4 && data.submissionDate.size() <= 30 &&
-        isOptionalString(data, 'submissionPlace', 120) &&
+        data.submissionDate is string && data.submissionDate.size() <= 60 &&
+        data.submissionPlace is string && data.submissionPlace.size() <= 250 &&
         data.createdAt == request.time;
     }
 

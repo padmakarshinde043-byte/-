@@ -26,16 +26,6 @@ function trimToMax(val: unknown, maxLen: number): string {
   return val.trim().slice(0, maxLen);
 }
 
-function safeDataUrl(val: unknown, maxLen = 250000): string {
-  if (typeof val !== 'string') return '';
-  const trimmed = val.trim();
-  if (!trimmed) return '';
-  if (trimmed.length > maxLen) {
-    throw new Error('IMAGE_SIZE_EXCEEDED');
-  }
-  return trimmed;
-}
-
 function generateClientApplicationId(postIndex = 0): string {
   const randomDigits = Math.floor(100000 + Math.random() * 900000);
   const suffix = Date.now().toString(36).slice(-3).toUpperCase();
@@ -48,15 +38,62 @@ function sanitizeFamilyMembers(
   members: FamilyMember[] | undefined
 ): FamilyMember[] {
   if (!Array.isArray(members)) return [];
-  return members.slice(0, 15).map((m, idx) => ({
+  return members.slice(0, 30).map((m, idx) => ({
     id: trimToMax(m.id || `fm-${idx + 1}`, 40),
     srNo: typeof m.srNo === 'number' ? m.srNo : idx + 1,
-    fullName: trimToMax(m.fullName, 150) || '-',
+    fullName: trimToMax(m.fullName, 200) || '-',
     relation: trimToMax(m.relation, 50),
     dob: trimToMax(m.dob, 30),
     occupation: trimToMax(m.occupation, 100),
     education: trimToMax(m.education, 100),
   }));
+}
+
+async function compressDataUrlIfNeeded(
+  val: unknown,
+  maxLen = 400000
+): Promise<string> {
+  if (typeof val !== 'string') return '';
+  const trimmed = val.trim();
+  if (!trimmed) return '';
+  if (trimmed.length <= maxLen) return trimmed;
+
+  if (typeof document === 'undefined' || !trimmed.startsWith('data:image/')) {
+    return trimmed.length <= maxLen ? trimmed : '';
+  }
+
+  return new Promise<string>((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const widths = [320, 240, 180, 140];
+        const qualities = [0.7, 0.5, 0.35];
+        for (const maxWidth of widths) {
+          const scale = Math.min(maxWidth / Math.max(1, img.width), 1);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext('2d');
+          if (!ctx) continue;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          for (const q of qualities) {
+            const candidate = canvas.toDataURL('image/jpeg', q);
+            if (candidate.length <= maxLen) {
+              resolve(candidate);
+              return;
+            }
+          }
+        }
+      } catch {
+        // Fallback below
+      }
+      resolve('');
+    };
+    img.onerror = () => resolve('');
+    img.src = trimmed;
+  });
 }
 
 function writeLocalApplicationsCache(apps: ApplicationFormData[]) {
@@ -100,129 +137,112 @@ function readLocalApplicationsCache(): {
 function buildApplicationPayload(
   id: string,
   formData: ApplicationFormData,
-  postName: string
+  postName: string,
+  safePhotoUrl: string,
+  safeSignatureUrl: string
 ) {
+  const cleanedDob = trimToMax(
+    normalizeDigitsToAscii(String(formData.dob || '')),
+    60
+  );
+
   const rawAge =
     typeof formData.age === 'number' && !Number.isNaN(formData.age)
       ? formData.age
-      : calculateAge(formData.dob);
+      : calculateAge(cleanedDob);
   const parsedAge = Number.isFinite(rawAge)
-    ? Math.max(0, Math.min(120, Math.round(rawAge)))
+    ? Math.max(0, Math.min(200, Math.round(rawAge)))
     : 0;
 
-  const cleanedMobile = normalizeDigitsToAscii(String(formData.mobile || ''))
-    .replace(/\D/g, '')
-    .slice(0, 10);
+  const cleanedMobile = trimToMax(
+    normalizeDigitsToAscii(String(formData.mobile || '')),
+    40
+  );
 
-  const cleanedAlternate = normalizeDigitsToAscii(
-    String(formData.alternateMobile || '')
-  )
-    .replace(/\D/g, '')
-    .slice(0, 15);
+  const cleanedAlternate = trimToMax(
+    normalizeDigitsToAscii(String(formData.alternateMobile || '')),
+    40
+  );
 
-  const cleanedPincode = normalizeDigitsToAscii(String(formData.pincode || ''))
-    .replace(/\D/g, '')
-    .slice(0, 10);
+  const cleanedPincode = trimToMax(
+    normalizeDigitsToAscii(String(formData.pincode || '')),
+    30
+  );
 
+  const rawLevel = trimToMax(formData.targetLevel, 100);
   const normalizedLevel: TargetLevel = (EXECUTIVE_BODIES as readonly string[]).includes(
-    formData.targetLevel
+    rawLevel
   )
-    ? (formData.targetLevel as TargetLevel)
+    ? (rawLevel as TargetLevel)
     : 'राज्य कार्यकारिणी';
 
-  const normalizedGender =
+  const normalizedGender: ApplicationFormData['gender'] =
     formData.gender === 'पुरुष' ||
     formData.gender === 'स्त्री' ||
     formData.gender === 'इतर'
       ? formData.gender
       : 'पुरुष';
 
-  const cleanedFullName = trimToMax(formData.fullName, 150);
-  if (cleanedFullName.length < 2) {
-    throw new Error('FIELD_VALIDATION:कृपया किमान 2 अक्षरांचे संपूर्ण नाव प्रविष्ट करा.');
-  }
-
-  const cleanedDob = trimToMax(
-    normalizeDigitsToAscii(String(formData.dob || '')),
-    30
-  );
-  if (cleanedDob.length < 4) {
-    throw new Error('FIELD_VALIDATION:कृपया अचूक जन्म दिनांक निवडा.');
-  }
-
-  if (!/^[0-9]{10}$/.test(cleanedMobile)) {
-    throw new Error('FIELD_VALIDATION:मोबाईल नंबर अचूक 10 अंकी असावा.');
-  }
-
-  const cleanedVillage = trimToMax(formData.village, 120);
-  if (!cleanedVillage) {
-    throw new Error('FIELD_VALIDATION:कृपया गाव / शहर प्रविष्ट करा.');
-  }
-
-  const cleanedDistrict = trimToMax(formData.district, 100);
-  if (!cleanedDistrict) {
-    throw new Error('FIELD_VALIDATION:कृपया जिल्हा निवडा.');
-  }
-
-  const cleanedOccupation = trimToMax(formData.occupationType, 60) || 'इतर';
-  const cleanedPost = trimToMax(postName, 80) || 'अध्यक्ष';
+  const cleanedFullName = trimToMax(formData.fullName, 250) || '-';
+  const cleanedVillage = trimToMax(formData.village, 250);
+  const cleanedDistrict = trimToMax(formData.district, 200);
+  const cleanedOccupation = trimToMax(formData.occupationType, 150) || 'इतर';
+  const cleanedPost = trimToMax(postName, 200) || 'अध्यक्ष';
 
   const rawSubmissionDate = trimToMax(
     normalizeDigitsToAscii(String(formData.submissionDate || '')),
-    30
+    60
   );
   const safeSubmissionDate =
-    rawSubmissionDate.length >= 4
-      ? rawSubmissionDate
-      : new Date().toLocaleDateString('en-GB');
+    rawSubmissionDate || new Date().toLocaleDateString('en-GB');
 
   const sanitizedMembers = sanitizeFamilyMembers(formData.familyMembers);
 
   const payload = {
     id,
-    targetLevel: normalizedLevel,
-    division: trimToMax(formData.division, 100),
-    targetDistrict: trimToMax(formData.targetDistrict, 100),
-    targetWing: trimToMax(formData.targetWing, 150) || 'जिजाऊ ब्रिगेड',
+    targetLevel: rawLevel || normalizedLevel,
+    division: trimToMax(formData.division, 200),
+    targetDistrict: trimToMax(formData.targetDistrict, 200),
+    targetWing: trimToMax(formData.targetWing, 300) || 'जिजाऊ ब्रिगेड',
     targetPost: cleanedPost,
     fullName: cleanedFullName,
-    gender: normalizedGender,
+    gender: trimToMax(formData.gender, 50) || normalizedGender,
     dob: cleanedDob,
     age: parsedAge,
     mobile: cleanedMobile,
     alternateMobile: cleanedAlternate,
-    email: trimToMax(formData.email, 150),
-    houseNo: trimToMax(formData.houseNo, 120),
-    street: trimToMax(formData.street, 150),
+    email: trimToMax(formData.email, 250),
+    houseNo: trimToMax(formData.houseNo, 250),
+    street: trimToMax(formData.street, 250),
     village: cleanedVillage,
-    post: trimToMax(formData.post, 120),
-    taluka: trimToMax(formData.taluka, 120),
+    post: trimToMax(formData.post, 200),
+    taluka: trimToMax(formData.taluka, 200),
     district: cleanedDistrict,
     pincode: cleanedPincode,
     occupationType: cleanedOccupation,
-    designationOrBusiness: trimToMax(formData.designationOrBusiness, 180),
+    designationOrBusiness: trimToMax(formData.designationOrBusiness, 300),
     isLifeMember: Boolean(formData.isLifeMember),
-    lifeMemberSince: trimToMax(formData.lifeMemberSince, 30),
-    lifeMemberNo: trimToMax(formData.lifeMemberNo, 50),
+    lifeMemberSince: trimToMax(formData.lifeMemberSince, 60),
+    lifeMemberNo: trimToMax(formData.lifeMemberNo, 100),
     isPoliticalActive: Boolean(formData.isPoliticalActive),
-    politicalParty: trimToMax(formData.politicalParty, 120),
-    politicalDesignation: trimToMax(formData.politicalDesignation, 120),
+    politicalParty: trimToMax(formData.politicalParty, 200),
+    politicalDesignation: trimToMax(formData.politicalDesignation, 200),
     monthlyContribution:
       typeof formData.monthlyContribution === 'number' &&
       !Number.isNaN(formData.monthlyContribution)
-        ? Math.max(0, Math.min(1000000, formData.monthlyContribution))
+        ? Math.max(0, Math.min(100000000, formData.monthlyContribution))
         : null,
-    fundingPlan: trimToMax(formData.fundingPlan, 2000),
+    fundingPlan: trimToMax(formData.fundingPlan, 5000),
     familyMembers: sanitizedMembers,
-    photoUrl: safeDataUrl(formData.photoUrl, 380000),
-    signatureUrl: safeDataUrl(formData.signatureUrl, 380000),
-    previousPosts: trimToMax(formData.previousPosts, 2000),
-    currentWorkInitiatives: trimToMax(formData.currentWorkInitiatives, 2000),
-    futureActionPlan: trimToMax(formData.futureActionPlan, 2000),
-    fundraisingPlan: trimToMax(formData.fundraisingPlan, 2000),
+    photoUrl: safePhotoUrl,
+    signatureUrl: safeSignatureUrl,
+    previousPosts: trimToMax(formData.previousPosts, 5000),
+    currentWorkInitiatives: trimToMax(formData.currentWorkInitiatives, 5000),
+    futureActionPlan: trimToMax(formData.futureActionPlan, 5000),
+    fundraisingPlan: trimToMax(formData.fundraisingPlan, 5000),
     agreedToTerms: true,
     submissionDate: safeSubmissionDate,
-    submissionPlace: trimToMax(formData.submissionPlace, 120),
+    submissionPlace: trimToMax(formData.submissionPlace, 250),
     createdAt: serverTimestamp(),
   };
 
@@ -233,10 +253,13 @@ function buildApplicationPayload(
     gender: normalizedGender,
     targetPost: payload.targetPost,
     id,
+    dob: cleanedDob,
     age: parsedAge,
     mobile: cleanedMobile,
     alternateMobile: cleanedAlternate,
     pincode: cleanedPincode,
+    photoUrl: safePhotoUrl,
+    signatureUrl: safeSignatureUrl,
     submissionDate: safeSubmissionDate,
     familyMembers: sanitizedMembers,
     createdAt: new Date().toISOString(),
@@ -258,13 +281,20 @@ export async function submitMultipleApplicationsToFirestore(
 
   const postsToSubmit = uniquePosts.length > 0 ? uniquePosts : ['अध्यक्ष'];
 
+  const [safePhotoUrl, safeSignatureUrl] = await Promise.all([
+    compressDataUrlIfNeeded(formData.photoUrl, 400000),
+    compressDataUrlIfNeeded(formData.signatureUrl, 400000),
+  ]);
+
   if (postsToSubmit.length === 1) {
     const id = generateClientApplicationId(0);
     const path = `${APPLICATIONS_COLLECTION}/${id}`;
     const { payload, createdItem } = buildApplicationPayload(
       id,
       formData,
-      postsToSubmit[0]
+      postsToSubmit[0],
+      safePhotoUrl,
+      safeSignatureUrl
     );
     try {
       await setDoc(doc(db, APPLICATIONS_COLLECTION, id), payload);
@@ -286,7 +316,9 @@ export async function submitMultipleApplicationsToFirestore(
     const { payload, createdItem } = buildApplicationPayload(
       id,
       formData,
-      postName
+      postName,
+      safePhotoUrl,
+      safeSignatureUrl
     );
     batch.set(doc(db, APPLICATIONS_COLLECTION, id), payload);
     createdItems.push(createdItem);
