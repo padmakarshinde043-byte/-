@@ -90,11 +90,14 @@ function getFriendlySubmitError(err: unknown): string {
   const msg = err instanceof Error ? err.message : String(err || '');
   const lower = msg.toLowerCase();
 
+  if (msg.startsWith('FIELD_VALIDATION:')) {
+    return msg.slice('FIELD_VALIDATION:'.length).trim();
+  }
   if (msg.includes('IMAGE_SIZE_EXCEEDED')) {
     return 'अपलोड केलेला फोटो किंवा स्वाक्षरी फाईल आकाराने खूप मोठी आहे. कृपया लहान आकाराचा फोटो किंवा स्पष्ट स्वाक्षरी पुन्हा निवडा.';
   }
   if (lower.includes('permission-denied') || lower.includes('missing or insufficient permissions')) {
-    return 'अर्जातील काही माहिती डेटाबेसच्या नियमांशी जुळत नाही (उदा. किमान 2 अक्षरी नाव, 10 अंकी मोबाईल किंवा पूर्ण जन्मदिनांक तपासा) अथवा परवानगी त्रुटी आली आहे.';
+    return 'अर्जातील काही माहिती डेटाबेसच्या नियमांशी जुळत नाही (उदा. किमान 2 अक्षरी नाव, 10 अंकी मोबाईल, पूर्ण जन्मदिनांक किंवा दिनांक तपासा). कृपया पान रिफ्रेश करून पुन्हा प्रयत्न करा.';
   }
   if (lower.includes('resource-exhausted') || lower.includes('quota')) {
     return 'तात्पुरती सर्व्हर मर्यादा पूर्ण झाली आहे. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.';

@@ -106,8 +106,8 @@ service cloud.firestore {
         (!('paymentFrequency' in data) || data.paymentFrequency == null || (data.paymentFrequency is string && data.paymentFrequency in ['सहामाही', 'वार्षिक'] && data.paymentFrequency.size() <= 30)) &&
         isOptionalString(data, 'fundingPlan', 2000) &&
         isValidFamilyMembers(data.familyMembers) &&
-        isOptionalString(data, 'photoUrl', 260000) &&
-        isOptionalString(data, 'signatureUrl', 260000) &&
+        isOptionalString(data, 'photoUrl', 400000) &&
+        isOptionalString(data, 'signatureUrl', 400000) &&
         isOptionalString(data, 'previousPosts', 2000) &&
         isOptionalString(data, 'currentWorkInitiatives', 2000) &&
         isOptionalString(data, 'futureActionPlan', 2000) &&

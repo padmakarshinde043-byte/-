@@ -146,11 +146,11 @@
         },
         "photoUrl": {
           "type": "string",
-          "maxLength": 260000
+          "maxLength": 400000
         },
         "signatureUrl": {
           "type": "string",
-          "maxLength": 260000
+          "maxLength": 400000
         },
         "previousPosts": {
           "type": "string",
