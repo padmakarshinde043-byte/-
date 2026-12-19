@@ -9,6 +9,7 @@ import {
   PLEDGE_PART_2_CLOSING,
   PLEDGE_PART_2_CLAUSES,
 } from '../utils/constants';
+import { formatFundingDisplay } from '../utils/logic';
 import { Download, X, Loader2 } from 'lucide-react';
 
 interface FormPrintReplicaProps {
@@ -321,11 +322,7 @@ const ReplicaDocumentBody: React.FC<ReplicaDocumentBodyProps> = ({
           <div className="flex">
             <div className={labelColClass}>11. निधी नियोजन</div>
             <div className="flex-1 min-w-0 px-3 py-2 text-[#29150b] whitespace-pre-wrap break-words font-medium flex items-center">
-              {application.fundingPlan && application.fundingPlan.trim()
-                ? application.fundingPlan.trim()
-                : application.monthlyContribution
-                ? `रु. ${application.monthlyContribution}/-`
-                : '-'}
+              {formatFundingDisplay(application)}
             </div>
           </div>
         </div>

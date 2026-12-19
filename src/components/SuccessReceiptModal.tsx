@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ApplicationFormData } from '../types/index';
 import { OFFICIAL_NOTICE } from '../utils/constants';
-import { buildWhatsAppShareUrl, buildEmailShareUrl } from '../utils/logic';
+import { buildWhatsAppShareUrl, buildEmailShareUrl, formatFundingDisplay } from '../utils/logic';
 import { CheckCircle2, Phone, Mail, Printer, PlusCircle, X } from 'lucide-react';
 
 interface SuccessReceiptModalProps {
@@ -127,11 +127,7 @@ export const SuccessReceiptModal: React.FC<SuccessReceiptModalProps> = ({
           <div className="flex items-start justify-between gap-3">
             <span className="text-[#5c1d05] flex-shrink-0">निधी नियोजन:</span>
             <span className="font-semibold text-[#29150b] text-right break-words">
-              {activeApp.fundingPlan && activeApp.fundingPlan.trim()
-                ? activeApp.fundingPlan.trim()
-                : activeApp.monthlyContribution
-                ? `रु. ${activeApp.monthlyContribution}/-`
-                : '-'}
+              {formatFundingDisplay(activeApp)}
             </span>
           </div>
         </div>

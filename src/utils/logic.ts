@@ -134,6 +134,8 @@ export const APPLICATION_EXPORT_HEADERS: string[] = [
   'राजकीय सक्रियता',
   'राजकीय पक्ष व पद',
   'संघटन संचलन निधी नियोजन',
+  'आर्थिक योगदान (₹)',
+  'योगदान कालावधी',
   'कौटुंबिक सदस्य संख्या',
   'कौटुंबिक माहिती तपशील',
   'हमीपत्र संमती',
@@ -143,6 +145,20 @@ export const APPLICATION_EXPORT_HEADERS: string[] = [
   'नवीन पदाचा कालबद्ध कृती आराखडा',
   'निधी उभारण्याचा कृती कार्यक्रम',
 ];
+
+export function formatFundingDisplay(app: ApplicationFormData): string {
+  const parts: string[] = [];
+  if (typeof app.monthlyContribution === 'number' && app.monthlyContribution > 0) {
+    const freqText = app.paymentFrequency ? ` (${app.paymentFrequency})` : '';
+    parts.push(`रु. ${app.monthlyContribution.toLocaleString('en-IN')}/-${freqText}`);
+  } else if (app.paymentFrequency) {
+    parts.push(app.paymentFrequency);
+  }
+  if (app.fundingPlan && app.fundingPlan.trim()) {
+    parts.push(app.fundingPlan.trim());
+  }
+  return parts.length > 0 ? parts.join(' | ') : '-';
+}
 
 /**
  * अर्जाची संपूर्ण माहिती Excel / Google Sheet रांगेत रूपांतरित करणे
@@ -196,7 +212,11 @@ export function applicationToExportRow(app: ApplicationFormData): (string | numb
     app.isLifeMember ? `${app.lifeMemberNo || '-'} / ${app.lifeMemberSince || '-'}` : '-',
     app.isPoliticalActive ? 'होय' : 'नाही',
     app.isPoliticalActive ? `${app.politicalParty || '-'} - ${app.politicalDesignation || '-'}` : '-',
-    app.fundingPlan?.trim() || (app.monthlyContribution ? `रु. ${app.monthlyContribution}/-` : '-'),
+    app.fundingPlan?.trim() || '-',
+    typeof app.monthlyContribution === 'number' && app.monthlyContribution > 0
+      ? app.monthlyContribution
+      : '',
+    app.paymentFrequency || '-',
     (app.familyMembers || []).length,
     familyDetails || '-',
     app.agreedToTerms ? 'मान्य' : 'नाही',
@@ -292,9 +312,7 @@ export function buildWhatsAppShareUrl(
       ? ` (${app.targetWing})`
       : '';
 
-  const fundingPlanText =
-    app.fundingPlan?.trim() ||
-    (app.monthlyContribution ? `रु. ${app.monthlyContribution}/-` : '-');
+  const fundingPlanText = formatFundingDisplay(app);
 
   const message = `*जय जिजाऊ ! जय शिवराय !!*
 *मराठा सेवा संघ - इच्छुक पदाधिकारी अर्ज 2026*
@@ -336,9 +354,7 @@ export function buildEmailShareUrl(
       ? ` (${app.targetWing})`
       : '';
 
-  const fundingPlanText =
-    app.fundingPlan?.trim() ||
-    (app.monthlyContribution ? `रु. ${app.monthlyContribution}/-` : '-');
+  const fundingPlanText = formatFundingDisplay(app);
 
   const body = `जय जिजाऊ ! जय शिवराय !!
 

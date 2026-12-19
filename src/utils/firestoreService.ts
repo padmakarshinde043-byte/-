@@ -198,6 +198,20 @@ function buildApplicationPayload(
 
   const sanitizedMembers = sanitizeFamilyMembers(formData.familyMembers);
 
+  const rawContribution =
+    typeof formData.monthlyContribution === 'number'
+      ? formData.monthlyContribution
+      : typeof formData.monthlyContribution === 'string' && formData.monthlyContribution !== ''
+      ? Number(normalizeDigitsToAscii(formData.monthlyContribution))
+      : null;
+
+  const safeMonthlyContribution =
+    typeof rawContribution === 'number' && !Number.isNaN(rawContribution) && Number.isFinite(rawContribution)
+      ? Math.max(0, Math.min(100000000, Math.round(rawContribution)))
+      : null;
+
+  const safePaymentFrequency = trimToMax(formData.paymentFrequency, 50);
+
   const payload = {
     id,
     targetLevel: rawLevel || normalizedLevel,
@@ -227,11 +241,8 @@ function buildApplicationPayload(
     isPoliticalActive: Boolean(formData.isPoliticalActive),
     politicalParty: trimToMax(formData.politicalParty, 200),
     politicalDesignation: trimToMax(formData.politicalDesignation, 200),
-    monthlyContribution:
-      typeof formData.monthlyContribution === 'number' &&
-      !Number.isNaN(formData.monthlyContribution)
-        ? Math.max(0, Math.min(100000000, formData.monthlyContribution))
-        : null,
+    monthlyContribution: safeMonthlyContribution,
+    paymentFrequency: safePaymentFrequency,
     fundingPlan: trimToMax(formData.fundingPlan, 5000),
     familyMembers: sanitizedMembers,
     photoUrl: safePhotoUrl,
@@ -258,6 +269,8 @@ function buildApplicationPayload(
     mobile: cleanedMobile,
     alternateMobile: cleanedAlternate,
     pincode: cleanedPincode,
+    monthlyContribution: safeMonthlyContribution,
+    paymentFrequency: safePaymentFrequency ? (safePaymentFrequency as ApplicationFormData['paymentFrequency']) : undefined,
     photoUrl: safePhotoUrl,
     signatureUrl: safeSignatureUrl,
     submissionDate: safeSubmissionDate,

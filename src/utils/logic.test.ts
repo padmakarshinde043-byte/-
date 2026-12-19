@@ -110,7 +110,8 @@ test('generateCsvContent prefixes UTF-8 BOM and outputs rows', () => {
       isLifeMember: true,
       isPoliticalActive: false,
       fundingPlan: 'सभासद नोंदणी व देणगीदार संपर्क मोहीम',
-      monthlyContribution: null,
+      monthlyContribution: 1000,
+      paymentFrequency: 'वार्षिक',
       familyMembers: [],
       photoUrl: '',
       signatureUrl: '',
@@ -131,12 +132,15 @@ test('generateCsvContent prefixes UTF-8 BOM and outputs rows', () => {
   assert.ok(csv.includes('राज्य कार्यकारिणी'));
   assert.ok(csv.includes('अध्यक्ष'));
   assert.ok(csv.includes('संघटन संचलन निधी नियोजन'));
+  assert.ok(csv.includes('आर्थिक योगदान (₹)'));
+  assert.ok(csv.includes('योगदान कालावधी'));
   assert.ok(csv.includes('सभासद नोंदणी व देणगीदार संपर्क मोहीम'));
+  assert.ok(csv.includes('1000'));
+  assert.ok(csv.includes('वार्षिक'));
   assert.ok(csv.includes('यापूर्वी भूषवलेली पदे'));
   assert.ok(csv.includes('जिल्हा सचिव'));
   assert.ok(csv.includes('वार्षिक आजीवन सभासद निधी मोहीम'));
   assert.ok(!csv.split('\r\n')[0].includes('स्थिती'));
-  assert.ok(!csv.split('\r\n')[0].includes('योगदान पद्धत'));
 });
 
 test('summarizeApplications aggregates status counts, 4 executive body counts, and monthly pledge total', () => {

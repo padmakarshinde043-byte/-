@@ -704,18 +704,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           </div>
                         </td>
 
-                        <td className="p-3 max-w-[220px]">
+                        <td className="p-3 max-w-[230px] space-y-1">
+                          {typeof app.monthlyContribution === 'number' && app.monthlyContribution > 0 && (
+                            <div className="font-bold font-mono text-[#9a3412] text-xs sm:text-sm">
+                              ₹{app.monthlyContribution.toLocaleString('en-IN')}/-
+                              {app.paymentFrequency ? (
+                                <span className="ml-1 font-sans text-[11px] font-semibold text-[#5c1d05]">
+                                  ({app.paymentFrequency})
+                                </span>
+                              ) : null}
+                            </div>
+                          )}
                           {app.fundingPlan && app.fundingPlan.trim() ? (
                             <div className="text-xs text-[#29150b] line-clamp-2 font-medium">
                               {app.fundingPlan}
                             </div>
-                          ) : app.monthlyContribution ? (
-                            <div className="font-bold font-mono text-[#29150b]">
-                              ₹{app.monthlyContribution}/-
-                            </div>
-                          ) : (
+                          ) : !(typeof app.monthlyContribution === 'number' && app.monthlyContribution > 0) ? (
                             <div className="text-[#a1785a] text-xs italic">-</div>
-                          )}
+                          ) : null}
                         </td>
 
                         <td className="p-3 text-center">

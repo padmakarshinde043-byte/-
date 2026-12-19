@@ -12,6 +12,7 @@ import {
   MAHARASHTRA_DISTRICTS,
   MAHARASHTRA_DIVISIONS,
   OCCUPATION_TYPES,
+  CONTRIBUTION_OPTIONS,
   CODE_OF_CONDUCT_PART_1,
   PLEDGE_PART_2_INTRO,
   PLEDGE_PART_2_CLOSING,
@@ -72,6 +73,9 @@ const initialFormData: ApplicationFormData = {
   politicalParty: '',
   politicalDesignation: '',
 
+  monthlyContribution: null,
+  customContribution: undefined,
+  paymentFrequency: undefined,
   fundingPlan: '',
 
   familyMembers: [],
@@ -837,22 +841,104 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
               </h3>
             </div>
 
-            <div className="space-y-2">
-              <label
-                htmlFor="field-fundingPlan"
-                className="block text-sm sm:text-base font-bold text-[#29150b] leading-snug"
-              >
-                आपली जिल्हा / विभागीय / राज्य कार्यकारिणीवर निवड झाल्यानंतर संघटन संचलनासाठी आवश्यक निधी उभा करण्यासाठी आपले नियोजन:
-              </label>
-              <textarea
-                id="field-fundingPlan"
-                rows={3}
-                maxLength={2000}
-                value={formData.fundingPlan || ''}
-                onChange={(e) => handleInputChange('fundingPlan', e.target.value)}
-                placeholder="संघटन संचलनासाठी आवश्यक निधी उभा करण्याबाबत आपले नियोजन येथे लिहा..."
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[#e7b587] bg-white text-[#29150b] text-sm sm:text-base font-medium focus:outline-none focus:border-[#c2410c] resize-y"
-              />
+            <div className="space-y-4">
+              {/* आर्थिक योगदान रक्कम व कालावधी पर्याय */}
+              <div className="space-y-3">
+                <label className="block text-sm sm:text-base font-bold text-[#29150b] leading-snug">
+                  संघटन संचलनासाठी आर्थिक योगदान रक्कम व कालावधी निवडा (ऐच्छिक):
+                </label>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
+                  {CONTRIBUTION_OPTIONS.map((opt) => {
+                    const isSelected =
+                      formData.monthlyContribution === opt.amount && !formData.customContribution;
+                    return (
+                      <button
+                        key={opt.amount}
+                        type="button"
+                        onClick={() => {
+                          setFormData((prev) => ({
+                            ...prev,
+                            monthlyContribution: isSelected ? null : opt.amount,
+                            customContribution: undefined,
+                          }));
+                        }}
+                        className={`px-3 py-2.5 rounded-lg border text-sm font-bold transition-all cursor-pointer ${
+                          isSelected
+                            ? 'bhagwa-texture-deep text-white border-[#9a3412] shadow-xs'
+                            : 'bg-white text-[#431407] border-[#e7b587] hover:border-[#c2410c] hover:bg-[#fffaf2]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+
+                  <div className="col-span-2 sm:col-span-1">
+                    <input
+                      type="number"
+                      min={0}
+                      inputMode="numeric"
+                      value={formData.customContribution ?? ''}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        const num = raw === '' ? undefined : Math.max(0, Number(raw));
+                        setFormData((prev) => ({
+                          ...prev,
+                          customContribution: num,
+                          monthlyContribution: typeof num === 'number' && !Number.isNaN(num) ? num : null,
+                        }));
+                      }}
+                      placeholder="ऐच्छिक रक्कम (₹)"
+                      aria-label="ऐच्छिक आर्थिक योगदान रक्कम"
+                      className="w-full h-full px-3 py-2.5 rounded-lg border border-[#e7b587] bg-white text-[#29150b] text-sm font-bold focus:outline-none focus:border-[#c2410c]"
+                    />
+                  </div>
+                </div>
+
+                {/* योगदान कालावधी: सहामाही / वार्षिक */}
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <span className="text-xs sm:text-sm font-bold text-[#431407]">योगदान कालावधी:</span>
+                  {(['सहामाही', 'वार्षिक'] as const).map((freq) => {
+                    const active = formData.paymentFrequency === freq;
+                    return (
+                      <button
+                        key={freq}
+                        type="button"
+                        onClick={() =>
+                          handleInputChange('paymentFrequency', active ? undefined : freq)
+                        }
+                        className={`px-4 py-1.5 rounded-lg border text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                          active
+                            ? 'bhagwa-texture-deep text-white border-[#9a3412] shadow-xs'
+                            : 'bg-white text-[#431407] border-[#e7b587] hover:border-[#c2410c] hover:bg-[#fffaf2]'
+                        }`}
+                      >
+                        {freq}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* निधी नियोजन टेक्स्ट बॉक्स */}
+              <div className="space-y-2 pt-3 border-t border-[#e5ab75]">
+                <label
+                  htmlFor="field-fundingPlan"
+                  className="block text-sm sm:text-base font-bold text-[#29150b] leading-snug"
+                >
+                  आपली जिल्हा / विभागीय / राज्य कार्यकारिणीवर निवड झाल्यानंतर संघटन संचलनासाठी आवश्यक निधी उभा करण्यासाठी आपले नियोजन:
+                </label>
+                <textarea
+                  id="field-fundingPlan"
+                  rows={3}
+                  maxLength={2000}
+                  value={formData.fundingPlan || ''}
+                  onChange={(e) => handleInputChange('fundingPlan', e.target.value)}
+                  placeholder="संघटन संचलनासाठी आवश्यक निधी उभा करण्याबाबत आपले नियोजन येथे लिहा..."
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#e7b587] bg-white text-[#29150b] text-sm sm:text-base font-medium focus:outline-none focus:border-[#c2410c] resize-y"
+                />
+              </div>
             </div>
           </section>
 
