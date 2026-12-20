@@ -45,7 +45,7 @@ export const OFFICIAL_POSTS = [
   'कार्यकारिणी सदस्य',
 ] as const;
 
-// दरमहा रक्कम पर्याय: 1, 2, 3, 4, 5 हजार रुपये व ऐच्छिक
+// रक्कम पर्याय: 1, 2, 3, 4, 5 हजार रुपये व इतर
 export const CONTRIBUTION_OPTIONS = [
   { amount: 1000, label: 'रु. 1,000/-' },
   { amount: 2000, label: 'रु. 2,000/-' },

@@ -26,7 +26,7 @@ export type TargetLevel =
   | 'जिल्हा कार्यकारिणी'
   | 'इतर कक्ष कार्यकारिणी';
 
-export type PaymentFrequency = 'सहामाही' | 'वार्षिक';
+export type PaymentFrequency = 'मासिक' | 'त्रैमासिक' | 'सहामाही' | 'वार्षिक';
 
 export type ApplicationStatus = 'प्रलंबित' | 'तपासणी सुरू' | 'मंजूर' | 'नाकारले';
 

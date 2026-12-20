@@ -141,6 +141,14 @@ test('generateCsvContent prefixes UTF-8 BOM and outputs rows', () => {
   assert.ok(csv.includes('जिल्हा सचिव'));
   assert.ok(csv.includes('वार्षिक आजीवन सभासद निधी मोहीम'));
   assert.ok(!csv.split('\r\n')[0].includes('स्थिती'));
+
+  const quarterlyCsv = generateCsvContent([
+    { ...sampleApps[0], monthlyContribution: 2500, paymentFrequency: 'त्रैमासिक' },
+    { ...sampleApps[0], monthlyContribution: 1000, paymentFrequency: 'मासिक' },
+  ]);
+  assert.ok(quarterlyCsv.includes('त्रैमासिक'));
+  assert.ok(quarterlyCsv.includes('मासिक'));
+  assert.ok(quarterlyCsv.includes('2500'));
 });
 
 test('summarizeApplications aggregates status counts, 4 executive body counts, and monthly pledge total', () => {

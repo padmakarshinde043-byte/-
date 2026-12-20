@@ -134,6 +134,15 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
     return initialFormData;
   });
 
+  const [isOtherAmountOpen, setIsOtherAmountOpen] = useState<boolean>(() => {
+    const presetAmounts = [1000, 2000, 3000, 4000, 5000];
+    return (
+      formData.customContribution !== undefined ||
+      (typeof formData.monthlyContribution === 'number' &&
+        formData.monthlyContribution > 0 &&
+        !presetAmounts.includes(formData.monthlyContribution))
+    );
+  });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -845,18 +854,21 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
               {/* आर्थिक योगदान रक्कम व कालावधी पर्याय */}
               <div className="space-y-3">
                 <label className="block text-sm sm:text-base font-bold text-[#29150b] leading-snug">
-                  संघटन संचलनासाठी आर्थिक योगदान रक्कम व कालावधी निवडा (ऐच्छिक):
+                  संघटन संचलनासाठी आर्थिक योगदान रक्कम व कालावधी निवडा:
                 </label>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
                   {CONTRIBUTION_OPTIONS.map((opt) => {
                     const isSelected =
-                      formData.monthlyContribution === opt.amount && !formData.customContribution;
+                      !isOtherAmountOpen &&
+                      formData.monthlyContribution === opt.amount &&
+                      formData.customContribution === undefined;
                     return (
                       <button
                         key={opt.amount}
                         type="button"
                         onClick={() => {
+                          setIsOtherAmountOpen(false);
                           setFormData((prev) => ({
                             ...prev,
                             monthlyContribution: isSelected ? null : opt.amount,
@@ -874,12 +886,51 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
                     );
                   })}
 
-                  <div className="col-span-2 sm:col-span-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextOpen = !isOtherAmountOpen;
+                      setIsOtherAmountOpen(nextOpen);
+                      if (nextOpen) {
+                        setFormData((prev) => ({
+                          ...prev,
+                          monthlyContribution:
+                            typeof prev.customContribution === 'number' && !Number.isNaN(prev.customContribution)
+                              ? prev.customContribution
+                              : null,
+                        }));
+                      } else {
+                        setFormData((prev) => ({
+                          ...prev,
+                          customContribution: undefined,
+                          monthlyContribution: null,
+                        }));
+                      }
+                    }}
+                    className={`px-3 py-2.5 rounded-lg border text-sm font-bold transition-all cursor-pointer ${
+                      isOtherAmountOpen
+                        ? 'bhagwa-texture-deep text-white border-[#9a3412] shadow-xs'
+                        : 'bg-white text-[#431407] border-[#e7b587] hover:border-[#c2410c] hover:bg-[#fffaf2]'
+                    }`}
+                  >
+                    इतर
+                  </button>
+                </div>
+
+                {isOtherAmountOpen && (
+                  <div className="pt-1 max-w-xs">
+                    <label
+                      htmlFor="field-customContribution"
+                      className="block text-xs sm:text-sm font-bold text-[#431407] mb-1"
+                    >
+                      इतर रक्कम भरा (₹):
+                    </label>
                     <input
+                      id="field-customContribution"
                       type="number"
                       min={0}
                       inputMode="numeric"
-                      value={formData.customContribution ?? ''}
+                      value={formData.customContribution ?? (formData.monthlyContribution ?? '')}
                       onChange={(e) => {
                         const raw = e.target.value;
                         const num = raw === '' ? undefined : Math.max(0, Number(raw));
@@ -889,17 +940,17 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
                           monthlyContribution: typeof num === 'number' && !Number.isNaN(num) ? num : null,
                         }));
                       }}
-                      placeholder="ऐच्छिक रक्कम (₹)"
-                      aria-label="ऐच्छिक आर्थिक योगदान रक्कम"
-                      className="w-full h-full px-3 py-2.5 rounded-lg border border-[#e7b587] bg-white text-[#29150b] text-sm font-bold focus:outline-none focus:border-[#c2410c]"
+                      placeholder="रक्कम टाका (उदा. 2500)"
+                      aria-label="इतर आर्थिक योगदान रक्कम"
+                      className="w-full px-3.5 py-2.5 rounded-lg border border-[#e7b587] bg-white text-[#29150b] text-sm font-bold focus:outline-none focus:border-[#c2410c]"
                     />
                   </div>
-                </div>
+                )}
 
-                {/* योगदान कालावधी: सहामाही / वार्षिक */}
-                <div className="flex flex-wrap items-center gap-3 pt-1">
+                {/* योगदान कालावधी: मासिक / त्रैमासिक / सहामाही / वार्षिक */}
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
                   <span className="text-xs sm:text-sm font-bold text-[#431407]">योगदान कालावधी:</span>
-                  {(['सहामाही', 'वार्षिक'] as const).map((freq) => {
+                  {(['मासिक', 'त्रैमासिक', 'सहामाही', 'वार्षिक'] as const).map((freq) => {
                     const active = formData.paymentFrequency === freq;
                     return (
                       <button
@@ -908,7 +959,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
                         onClick={() =>
                           handleInputChange('paymentFrequency', active ? undefined : freq)
                         }
-                        className={`px-4 py-1.5 rounded-lg border text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                        className={`px-3.5 py-1.5 rounded-lg border text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                           active
                             ? 'bhagwa-texture-deep text-white border-[#9a3412] shadow-xs'
                             : 'bg-white text-[#431407] border-[#e7b587] hover:border-[#c2410c] hover:bg-[#fffaf2]'
@@ -1096,45 +1147,6 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({ onSubmitSucces
               <p className="font-bold text-[#5c1d05] pt-1">
                 {PLEDGE_PART_2_CLOSING}
               </p>
-
-              <div className="pt-2 border-t border-dashed border-[#edc69f] grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs sm:text-sm text-[#431407]">
-                <div>
-                  स्वाक्षरी: <strong className="font-semibold">{formData.signatureUrl ? '[✓ स्वाक्षरी अपलोड/नोंदवली आहे]' : '____________________'}</strong>
-                </div>
-                <div>
-                  नाव: <strong>{formData.fullName?.trim() || '____________________'}</strong>
-                </div>
-                <div>
-                  पद: <strong>{selectedPostsList.length > 0 ? selectedPostsList.join(', ') : '____________________'}</strong>
-                </div>
-                <div>
-                  कार्यकारिणी:{' '}
-                  <strong>
-                    {formData.targetLevel === 'विभागीय कार्यकारिणी' && formData.division
-                      ? `${formData.targetLevel} (${formData.division})`
-                      : formData.targetLevel === 'जिल्हा कार्यकारिणी' && (formData.targetDistrict || formData.district)
-                      ? `${formData.targetLevel} (${formData.targetDistrict || formData.district})`
-                      : formData.targetLevel === 'इतर कक्ष कार्यकारिणी' && formData.targetWing
-                      ? `${formData.targetLevel} (${formData.targetWing})`
-                      : formData.targetLevel || '____________________'}
-                  </strong>
-                </div>
-                <div>
-                  आजीवन सभासद क्रमांक:{' '}
-                  <strong className="font-mono">
-                    {formData.isLifeMember ? (formData.lifeMemberNo?.trim() || 'होय') : '____________________'}
-                  </strong>
-                </div>
-                <div>
-                  मोबाईल क्रमांक: <strong className="font-mono">{formData.mobile?.trim() || '____________________'}</strong>
-                </div>
-                <div>
-                  ठिकाण: <strong>{formData.submissionPlace?.trim() || formData.village?.trim() || '____________________'}</strong>
-                </div>
-                <div>
-                  दिनांक: <strong className="font-mono">{formData.submissionDate?.trim() || '____________________'}</strong>
-                </div>
-              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">

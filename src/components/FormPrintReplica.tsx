@@ -416,15 +416,6 @@ const ReplicaPageTwo: React.FC<ReplicaDocumentBodyProps> = ({
     ? 'mt-2.5 pt-2.5 border-t-2 border-[#7c2d12] flex flex-row items-end justify-between gap-4'
     : 'print-a4-row-between mt-2.5 pt-2.5 border-t-2 border-[#7c2d12] flex flex-col sm:flex-row sm:items-end justify-between gap-3';
 
-  const executiveFullLabel =
-    application.targetLevel === 'विभागीय कार्यकारिणी' && application.division
-      ? `${application.targetLevel} (${application.division})`
-      : application.targetLevel === 'जिल्हा कार्यकारिणी' && (application.targetDistrict || application.district)
-      ? `${application.targetLevel} (${application.targetDistrict || application.district})`
-      : application.targetLevel === 'इतर कक्ष कार्यकारिणी' && application.targetWing
-      ? `${application.targetLevel} (${application.targetWing})`
-      : application.targetLevel || '____________________';
-
   return (
     <div
       id={id}
@@ -502,31 +493,6 @@ const ReplicaPageTwo: React.FC<ReplicaDocumentBodyProps> = ({
               <p className="font-bold text-[#5c1d05] pt-0.5">
                 {PLEDGE_PART_2_CLOSING}
               </p>
-
-              <div className="pt-1.5 mt-1 border-t border-dashed border-[#c2410c]/50 grid grid-cols-2 gap-x-4 gap-y-0.5 text-[11px] text-[#431407]">
-                <div>
-                  नाव: <strong>{application.fullName?.trim() || '____________________'}</strong>
-                </div>
-                <div>
-                  पद: <strong>{application.targetPost?.trim() || '____________________'}</strong>
-                </div>
-                <div>
-                  कार्यकारिणी: <strong>{executiveFullLabel}</strong>
-                </div>
-                <div>
-                  आजीवन सभासद क्रमांक:{' '}
-                  <strong className="font-mono">
-                    {application.isLifeMember ? (application.lifeMemberNo?.trim() || 'होय') : '____________________'}
-                  </strong>
-                </div>
-                <div>
-                  मोबाईल क्रमांक: <strong className="font-mono">{application.mobile?.trim() || '____________________'}</strong>
-                </div>
-                <div>
-                  ठिकाण: <strong>{application.submissionPlace?.trim() || application.village?.trim() || '____________________'}</strong>
-                  {' | '}दिनांक: <strong className="font-mono">{application.submissionDate || '____________'}</strong>
-                </div>
-              </div>
             </div>
           </div>
         </div>
